@@ -1,21 +1,38 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { images, links, location, phone } from '@/lib/site';
 import { BurgerIcon, LinkedInIcon, MailIcon, PhoneIcon, PinIcon } from './icons';
 
-const NAV_ITEMS = [
-  { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
-  { label: 'Why Us', href: '#why' },
-  { label: 'About', href: '#about' },
-  { label: 'Insights', href: links.insights },
-];
+type NavLinkProps = Omit<React.ComponentProps<'a'>, 'href'> & { href: string };
+
+// Routes within the site ("/", "/speaking", "/#services") go through the
+// router; same-page anchors and external URLs stay plain links.
+function NavLink({ href, ...props }: NavLinkProps) {
+  return href.startsWith('/') ? <Link href={href} {...props} /> : <a href={href} {...props} />;
+}
 
 export default function Header() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // The Services / Why Us / About sections live on the home page: scroll to
+  // them when already there, otherwise link back to the home page's anchor.
+  const onHome = pathname === '/';
+  const homeSection = (hash: string) => (onHome ? hash : `/${hash}`);
+  const homeHref = onHome ? '#home' : '/';
+  const navItems = [
+    { label: 'Home', href: homeHref },
+    { label: 'Services', href: homeSection('#services') },
+    { label: 'Why Us', href: homeSection('#why') },
+    { label: 'About', href: homeSection('#about') },
+    { label: 'Speaking', href: links.speaking, current: pathname === links.speaking },
+    { label: 'Insights', href: links.insights },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -39,10 +56,13 @@ export default function Header() {
               <PhoneIcon />
               {phone.display}
             </a>
-            <a href="#contact" className="hidden items-center gap-[9px] hover:text-white desk:inline-flex">
+            <NavLink
+              href={homeSection('#contact')}
+              className="hidden items-center gap-[9px] hover:text-white desk:inline-flex"
+            >
               <MailIcon />
               Schedule a Meeting
-            </a>
+            </NavLink>
             <span className="hidden items-center gap-[9px] desk:inline-flex">
               <PinIcon />
               {location}
@@ -71,7 +91,7 @@ export default function Header() {
         className={`sticky top-0 z-[60] bg-white transition-shadow duration-300 ${scrolled ? 'shadow-header' : 'shadow-none'}`}
       >
         <div className="mx-auto flex min-h-[86px] max-w-shell items-center justify-between gap-5 px-6">
-          <a href="#home" className="inline-flex shrink-0 items-center">
+          <NavLink href={homeHref} className="inline-flex shrink-0 items-center">
             <Image
               src={images.logo}
               alt="The Value Track"
@@ -80,15 +100,20 @@ export default function Header() {
               priority
               style={{ height: '46px', width: 'auto' }}
             />
-          </a>
+          </NavLink>
           <nav
             aria-label="Primary"
             className="hidden items-center gap-8 font-display text-[15px] font-medium desk:flex"
           >
-            {NAV_ITEMS.map((item) => (
-              <a key={item.label} href={item.href} className="text-ink transition-colors hover:text-mint">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.label}
+                href={item.href}
+                aria-current={item.current ? 'page' : undefined}
+                className={`transition-colors hover:text-mint ${item.current ? 'text-mint' : 'text-ink'}`}
+              >
                 {item.label}
-              </a>
+              </NavLink>
             ))}
           </nav>
           <a
@@ -116,15 +141,16 @@ export default function Header() {
             aria-label="Mobile"
             className="border-t border-[#eef1f3] bg-white font-display font-medium desk:hidden"
           >
-            {NAV_ITEMS.map((item) => (
-              <a
+            {navItems.map((item) => (
+              <NavLink
                 key={item.label}
                 href={item.href}
                 onClick={closeMenu}
-                className="block border-b border-[#f2f4f5] px-6 py-[15px] text-ink"
+                aria-current={item.current ? 'page' : undefined}
+                className={`block border-b border-[#f2f4f5] px-6 py-[15px] ${item.current ? 'text-mint' : 'text-ink'}`}
               >
                 {item.label}
-              </a>
+              </NavLink>
             ))}
             <a
               href="#contact"

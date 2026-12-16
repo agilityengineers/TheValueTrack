@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { links } from '@/lib/site';
 import {
   DollarIcon,
@@ -64,26 +65,30 @@ export default function Services() {
           </p>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-7">
-          {SERVICES.map(({ icon: Icon, title, copy, href }) => (
-            <div
-              key={title}
-              data-reveal
-              className="rounded border border-line bg-white px-[34px] py-[42px] transition-[transform,box-shadow] duration-300 hover:-translate-y-2 hover:shadow-card"
-            >
-              <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-mint-tint">
-                <Icon />
-              </div>
-              <h3 className="mb-3 font-display text-[21px] font-semibold text-ink">{title}</h3>
-              <p className="mb-5 text-[15px] leading-[1.75]">{copy}</p>
-              <a
-                href={href}
-                className="inline-flex items-center gap-[7px] font-display text-[13px] font-semibold uppercase tracking-[0.1em] text-mint transition-all hover:gap-[11px]"
+          {SERVICES.map(({ icon: Icon, title, copy, href }) => {
+            // Site routes (the Speaking page) use the router; anchors stay plain links.
+            const LinkTag = href.startsWith('/') ? Link : 'a';
+            return (
+              <div
+                key={title}
+                data-reveal
+                className="rounded border border-line bg-white px-[34px] py-[42px] transition-[transform,box-shadow] duration-300 hover:-translate-y-2 hover:shadow-card"
               >
-                Learn More <span aria-hidden>→</span>
-                <span className="sr-only">— {title}</span>
-              </a>
-            </div>
-          ))}
+                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-mint-tint">
+                  <Icon />
+                </div>
+                <h3 className="mb-3 font-display text-[21px] font-semibold text-ink">{title}</h3>
+                <p className="mb-5 text-[15px] leading-[1.75]">{copy}</p>
+                <LinkTag
+                  href={href}
+                  className="inline-flex items-center gap-[7px] font-display text-[13px] font-semibold uppercase tracking-[0.1em] text-mint transition-all hover:gap-[11px]"
+                >
+                  Learn More <span aria-hidden>→</span>
+                  <span className="sr-only">— {title}</span>
+                </LinkTag>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

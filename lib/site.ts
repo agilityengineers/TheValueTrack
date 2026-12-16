@@ -17,7 +17,9 @@ export const links = {
   insights: 'https://insights.getonthevaluetrack.com',
   faq: 'https://getonthevaluetrack.com/sell-business-faq/',
   contactPage: 'https://getonthevaluetrack.com/contact-us/',
-  speaking: 'https://getonthevaluetrack.com/speaking/',
+  // Internal route — the Speaking & Media page lives in this app (app/speaking).
+  speaking: '/speaking',
+  xpxAtlanta: 'https://www.exitplanningexchange.com/atlanta/',
   valueBuilding: 'https://getonthevaluetrack.com/value-building/',
   sellYourBusiness: 'https://getonthevaluetrack.com/sell-your-business/',
   businessValuation: 'https://getonthevaluetrack.com/business-valuation/',

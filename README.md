@@ -36,6 +36,35 @@ npm run build && npm run start   # production
   phone number centralized for easy swapping.
 - Quote band is a placeholder for real client testimonials (`components/Quote.tsx`).
 
+## Speaking & Media page (`/speaking`)
+
+A second page — David Shavzin's speaker landing page — built from the same tokens and section
+patterns as the home page. Route: `app/speaking/page.tsx`; sections live in
+`components/speaking/`; all copy-adjacent data (topics, featured media, logos and their links)
+is centralized in `lib/speaking.ts`.
+
+Sections top → bottom: hero with the speaking headshot · at-a-glance strip · speaker bio +
+credentials · "Choose a Topic" (the five talks) · "Why attend?" mint band · Engagements & Media
+(video clip, photo, podcast episode, then the logo wall) · "Invite David to Speak" form.
+
+- **Assets** are in `public/speaking/`. The headshot, MIEC photo, podcast graphic, and NSSC video
+  are the supplied files, byte-for-byte. `nssc-clip-poster.jpg` is a frame taken from the video.
+- **NSSC video** is a vertical clip delivered inside a 16:9 frame with black side bars.
+  `components/speaking/VideoClip.tsx` crops the bars with CSS (the file is untouched) and only
+  downloads the video when a visitor presses play.
+- **Logo wall** (`components/speaking/LogoWall.tsx`): logos are in `public/speaking/logos/` and
+  each links to the organization's own website (opens in a new tab). To add one, drop the file in
+  that folder and add an entry to `organizations` in `lib/speaking.ts` — sizing is automatic. XPX
+  uses the national logo (no chapter name). MIEC only publishes a white logo, so it sits on a
+  maroon plate (`plate` in the data).
+- **Copy** comes from the live site's speaking page; the podcast blurb comes from the episode page.
+- **Invite form** reuses `components/ContactForm.tsx` with `variant="speaking"` (adds an optional
+  Organization field) and posts to the same `app/api/contact/route.ts`, tagged `source: "speaking"`
+  — so the same email/form-service `TODO` covers both forms.
+- **Navigation:** the header gained a "Speaking" link; Services / Why Us / About point back to the
+  home page's sections when you're on `/speaking`. The home page's "Speaking & Workshops" card and
+  the footer's "Speaking & Media" link now go to this page instead of the old live-site URL.
+
 ## About the Design Files
 The files in this bundle are **design references created in HTML** — a prototype showing the
 intended look and behavior, **not** production code to ship as-is. `Value Track.dc.html` is a

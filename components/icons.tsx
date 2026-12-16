@@ -25,9 +25,9 @@ export function MailIcon({ size = 15, ...props }: IconProps) {
   );
 }
 
-export function PinIcon({ size = 15, ...props }: IconProps) {
+export function PinIcon({ size = 15, strokeWidth = 2, ...props }: IconProps) {
   return (
-    <svg {...svgProps(size, props)} fill="none" stroke="#43c3a0" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <svg {...svgProps(size, props)} fill="none" stroke="#43c3a0" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" />
       <circle cx="12" cy="10" r="3" />
     </svg>
@@ -161,6 +161,36 @@ export function QuoteIcon({ size = 46, ...props }: IconProps) {
   return (
     <svg {...svgProps(size, props)} fill="#43c3a0">
       <path d="M7.17 6A5.17 5.17 0 0 0 2 11.17V18h6.83v-6.83H5.5A1.67 1.67 0 0 1 7.17 9.5zM18.5 6a5.17 5.17 0 0 0-5.17 5.17V18H20v-6.83h-3.33A1.67 1.67 0 0 1 18.5 9.5z" />
+    </svg>
+  );
+}
+
+/* ---- Speaking & Media page ---- */
+
+export function MicIcon({ size = 30, strokeWidth = 1.7, ...props }: IconProps) {
+  return (
+    <svg {...svgProps(size, props)} fill="none" stroke="#43c3a0" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+      <path d="M12 19v3M8 22h8" />
+    </svg>
+  );
+}
+
+export function LayersIcon({ size = 30, strokeWidth = 1.7, ...props }: IconProps) {
+  return (
+    <svg {...svgProps(size, props)} fill="none" stroke="#43c3a0" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <path d="m12 2 10 5-10 5L2 7z" />
+      <path d="m2 12 10 5 10-5" />
+      <path d="m2 17 10 5 10-5" />
+    </svg>
+  );
+}
+
+export function PlayIcon({ size = 26, ...props }: IconProps) {
+  return (
+    <svg {...svgProps(size, props)} fill="currentColor">
+      <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.5-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14z" />
     </svg>
   );
 }

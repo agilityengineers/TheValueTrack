@@ -12,28 +12,60 @@ type Fields = {
   name: string;
   email: string;
   phone: string;
+  organization: string;
   message: string;
 };
 
 type Errors = Partial<Record<keyof Fields, string>>;
 
-const EMPTY: Fields = { name: '', email: '', phone: '', message: '' };
+const EMPTY: Fields = { name: '', email: '', phone: '', organization: '', message: '' };
+
+// The same form serves the home page ("meeting") and the Speaking & Media page
+// ("speaking"); only the wording and the optional organization field differ.
+type Variant = 'meeting' | 'speaking';
+
+const COPY: Record<
+  Variant,
+  {
+    messageLabel: string;
+    messagePlaceholder: string;
+    messageError: string;
+    submitLabel: string;
+    showOrganization: boolean;
+  }
+> = {
+  meeting: {
+    messageLabel: 'Tell us about your business',
+    messagePlaceholder: 'Where are you in the process, and what are your goals?',
+    messageError: 'Please tell us a bit about your business.',
+    submitLabel: 'Schedule a Meeting',
+    showOrganization: false,
+  },
+  speaking: {
+    messageLabel: 'Tell us about your event',
+    messagePlaceholder: 'Your audience, date, format, and the topic you have in mind.',
+    messageError: 'Please tell us a bit about your event.',
+    submitLabel: 'Invite David to Speak',
+    showOrganization: true,
+  },
+};
 
 const LABEL_CLASS = 'mb-[7px] block font-display text-[13px] font-semibold text-ink';
 const INPUT_CLASS =
   'w-full rounded-[3px] border border-line-input px-4 py-[14px] text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-200 focus:border-mint focus:shadow-[0_0_0_3px_rgba(67,195,160,0.15)]';
 const ERROR_CLASS = 'mb-3 text-[12.5px] text-error';
 
-function validate(form: Fields): Errors {
+function validate(form: Fields, messageError: string): Errors {
   const errors: Errors = {};
   if (!form.name.trim()) errors.name = 'Please enter your name.';
   if (!form.email.trim()) errors.email = 'Please enter your email.';
   else if (!EMAIL_RE.test(form.email)) errors.email = 'Please enter a valid email address.';
-  if (!form.message.trim()) errors.message = 'Please tell us a bit about your business.';
+  if (!form.message.trim()) errors.message = messageError;
   return errors;
 }
 
-export default function ContactForm() {
+export default function ContactForm({ variant = 'meeting' }: { variant?: Variant }) {
+  const copy = COPY[variant];
   const [form, setForm] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState(false);
@@ -50,7 +82,7 @@ export default function ContactForm() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextErrors = validate(form);
+    const nextErrors = validate(form, copy.messageError);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       setSent(false);
@@ -62,7 +94,7 @@ export default function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, source: variant }),
       });
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       setSent(true);
@@ -144,14 +176,31 @@ export default function ContactForm() {
           onChange={setField('phone')}
           className={`${INPUT_CLASS} mb-[18px]`}
         />
+        {copy.showOrganization && (
+          <>
+            <label htmlFor="contact-organization" className={LABEL_CLASS}>
+              Organization <span className="font-normal text-[#a7aeb4]">(optional)</span>
+            </label>
+            <input
+              id="contact-organization"
+              name="organization"
+              type="text"
+              autoComplete="organization"
+              placeholder="Your group, association, or company"
+              value={form.organization}
+              onChange={setField('organization')}
+              className={`${INPUT_CLASS} mb-[18px]`}
+            />
+          </>
+        )}
         <label htmlFor="contact-message" className={LABEL_CLASS}>
-          Tell us about your business
+          {copy.messageLabel}
         </label>
         <textarea
           id="contact-message"
           name="message"
           rows={4}
-          placeholder="Where are you in the process, and what are your goals?"
+          placeholder={copy.messagePlaceholder}
           value={form.message}
           onChange={setField('message')}
           aria-invalid={Boolean(errors.message)}
@@ -174,7 +223,7 @@ export default function ContactForm() {
           disabled={sending}
           className="w-full cursor-pointer rounded-sm border-0 bg-mint p-[17px] font-display text-sm font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-[250ms] hover:bg-mint-dark disabled:cursor-default disabled:opacity-60"
         >
-          Schedule a Meeting
+          {copy.submitLabel}
         </button>
       </form>
     </>

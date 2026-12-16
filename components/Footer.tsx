@@ -1,22 +1,37 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { images, links, location, phone } from '@/lib/site';
 import { LinkedInIcon } from './icons';
 
+// Root-relative so the footer works from every page (the sections live on the
+// home page; on the home page itself these simply scroll).
 const EXPLORE_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
-  { label: 'Why Us', href: '#why' },
-  { label: 'About', href: '#about' },
+  { label: 'Home', href: '/#home' },
+  { label: 'Services', href: '/#services' },
+  { label: 'Why Us', href: '/#why' },
+  { label: 'About', href: '/#about' },
 ];
 
 const SERVICE_LINKS = [
   { label: 'Value Building', href: links.valueBuilding },
   { label: 'Sell Your Business', href: links.sellYourBusiness },
   { label: 'Business Valuation', href: links.businessValuation },
-  { label: 'Speaking', href: links.speaking },
+  { label: 'Speaking & Media', href: links.speaking },
 ];
 
 const FOOTER_LINK_CLASS = 'text-footer-text transition-colors hover:text-mint';
+
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return href.startsWith('/') ? (
+    <Link href={href} className={FOOTER_LINK_CLASS}>
+      {children}
+    </Link>
+  ) : (
+    <a href={href} className={FOOTER_LINK_CLASS}>
+      {children}
+    </a>
+  );
+}
 
 export default function Footer() {
   return (
@@ -47,9 +62,7 @@ export default function Footer() {
           <ul className="flex flex-col gap-3 text-sm">
             {EXPLORE_LINKS.map(({ label, href }) => (
               <li key={label}>
-                <a href={href} className={FOOTER_LINK_CLASS}>
-                  {label}
-                </a>
+                <FooterLink href={href}>{label}</FooterLink>
               </li>
             ))}
           </ul>
@@ -59,9 +72,7 @@ export default function Footer() {
           <ul className="flex flex-col gap-3 text-sm">
             {SERVICE_LINKS.map(({ label, href }) => (
               <li key={label}>
-                <a href={href} className={FOOTER_LINK_CLASS}>
-                  {label}
-                </a>
+                <FooterLink href={href}>{label}</FooterLink>
               </li>
             ))}
           </ul>
