@@ -125,9 +125,10 @@ const SECTIONS: LegalSection[] = [
     heading: 'Links and third-party services',
     body: (
       <p>
-        This site links to websites and services operated by others, such as our scheduling
-        provider and LinkedIn. We provide those links for convenience. We do not control those
-        services and are not responsible for their content, availability or practices.
+        This site links to, and in places uses, websites and services operated by others, such as
+        our scheduling provider, the service that displays our promotional messages, and LinkedIn.
+        We do not control those services and are not responsible for their content, availability
+        or practices.
       </p>
     ),
   },

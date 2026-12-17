@@ -1,12 +1,9 @@
 # Replit configuration — press Run to install deps and start the Next.js dev server.
 run = "npm install && npm run dev"
 entrypoint = "app/(site)/page.tsx"
-# The admin (Payload CMS) needs Node 22.23.5 or newer.
-modules = ["nodejs-22"]
+# Node 24, as the Replit workspace already uses. The admin (Payload CMS) needs 24.22.3 or newer.
+modules = ["nodejs-24"]
 hidden = [".config", ".next", "node_modules"]
-
-[nix]
-channel = "stable-24_05"
 
 [env]
 NEXT_TELEMETRY_DISABLED = "1"

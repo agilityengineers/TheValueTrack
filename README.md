@@ -28,8 +28,8 @@ See [Before launch](#before-launch) for what is still open.
 
 ## Run & Deploy
 
-**Requirements:** Node **22.23.5 or newer** (Payload's requirement) and, for the admin, a
-PostgreSQL database.
+**Requirements:** Node **24.22.3 or newer** (or 22.23.5+ on the Node 22 line — Payload's
+requirement) and, for the admin, a PostgreSQL database.
 
 ```bash
 npm install
@@ -97,11 +97,15 @@ What has been loaded is remembered, so content deleted later in the admin never 
 
 ### Replit
 
-`.replit` + `replit.nix` request Node 22, install dependencies and start the dev server on
-`0.0.0.0:$PORT`. For production open **Deployments → Autoscale**; the build
-(`npm install && npm run build`) and run (`npm run start`) commands are preconfigured. Add the
-environment variables above as deployment secrets, and confirm the deployment's Node version is
-22.23.5 or newer (`node -v`).
+`.replit` requests Node 24, installs dependencies and starts the dev server on `0.0.0.0:$PORT`.
+For production open **Deployments → Autoscale**; the build (`npm install && npm run build`) and run
+(`npm run start`) commands are preconfigured. Add the environment variables above as deployment
+secrets, and confirm the deployment's Node version is 24.22.3 or newer (`node -v`). `replit.md`
+is the short guide Replit's Agent reads.
+
+This repository is one Next.js app installed with **npm**. In December 2026 it replaced a pnpm
+workspace scaffold on `main` (a Vite copy of the previous site under `artifacts/`, with a
+placeholder API server); that scaffold should not be re-applied.
 
 ## The admin
 
@@ -251,6 +255,17 @@ emailed to `LEAD_NOTIFY_EMAIL`. A hidden field catches automated spam: such subm
 normal-looking reply and are discarded. If the database is unavailable the submission is written
 to the server log, so it is never lost silently.
 
+## Promotional messages (ConvertBox)
+
+`components/ConvertBox.tsx` loads [ConvertBox](https://convertbox.com) on every public page — not
+in the admin, and not in local development. It shows the pop-ups and banners set up in the
+ConvertBox dashboard; the previous site loaded the same account. The embed ID is `convertBoxId` in
+`lib/site.ts`; set it to `''` to switch ConvertBox off.
+
+The Privacy Policy has a section describing it ("Promotional messages on this site"). Keep the two
+in step: if ConvertBox is removed, or another such tool is added, change the policy in the same
+commit.
+
 ## Self-assessment
 
 `/assessment/` (`components/AssessmentTool.tsx`) runs in three steps on one page: name and email,
@@ -338,7 +353,9 @@ Hosting — these need accounts and credentials, set as environment variables:
 David's decisions:
 
 - **Privacy Policy and Terms of Use** are complete drafts written for this site; they need his
-  attorney's review (governing law is set to Georgia).
+  attorney's review (governing law is set to Georgia). The policy's description of ConvertBox
+  should be checked against ConvertBox's own documentation, and the attorney should say whether
+  visitors need to be asked before it loads.
 - **Page copy, his bio and the three speaking engagements** follow the deck, which marks them
   "proposed". The engagements carry no dates or clips yet.
 - **Client quotes** are loaded but hidden until he approves each one in the admin.

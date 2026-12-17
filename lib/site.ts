@@ -67,6 +67,13 @@ export const links = {
   booking: 'https://calendly.com/david-getonthevaluetrack/30min',
 } as const;
 
+// ConvertBox shows the firm's promotional messages (pop-ups and banners) on the
+// public pages; the messages themselves are set up in the ConvertBox dashboard.
+// This is the account's embed ID, the same one the previous site used — it is
+// part of every page's HTML, not a secret. Set it to '' to switch ConvertBox off.
+// The Privacy Policy describes this tool: change the two together.
+export const convertBoxId = '2a294b80-4878-4fcf-8b70-f0d12571057c';
+
 export const phone = {
   display: '(770) 329-5224',
   href: 'tel:7703295224',

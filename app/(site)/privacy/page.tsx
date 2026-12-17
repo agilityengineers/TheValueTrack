@@ -74,9 +74,48 @@ const SECTIONS: LegalSection[] = [
           that referred you, and the date and time. We use it to keep the site running and secure.
         </p>
         <p>
-          This site does not use advertising cookies or third-party tracking pixels, and we do not
-          build advertising profiles of visitors. If we add analytics or similar tools in the
-          future, we will update this policy first.
+          Apart from the promotional messages described in the next section, this site does not
+          use advertising networks or third-party tracking pixels. If we add analytics or similar
+          tools in the future, we will update this policy first.
+        </p>
+      </>
+    ),
+  },
+  {
+    heading: 'Promotional messages on this site',
+    body: (
+      <>
+        <p>
+          We use ConvertBox, a third-party service, to show promotional messages on this website,
+          such as a pop-up or a banner. Its purpose is advertising: it lets us tell you about
+          services, resources, events and offers that we have chosen to promote. We do not use it
+          to follow your activity on other websites, and we do not sell the information it
+          collects or share it with advertisers.
+        </p>
+        <p>To show these messages, ConvertBox works as follows:</p>
+        <ul>
+          <li>
+            <strong>It loads from ConvertBox’s servers.</strong> When it does, ConvertBox receives
+            the same kind of technical information any website receives: your IP address, your
+            browser and device type, and the page you are viewing.
+          </li>
+          <li>
+            <strong>It remembers your browser.</strong> ConvertBox stores a cookie or similar
+            identifier in your browser and records how you interact with its messages, for example
+            whether you have seen, closed or responded to one. This is how it decides which message
+            to show and avoids repeating one you have already dismissed.
+          </li>
+          <li>
+            <strong>It collects what you enter.</strong> If a message includes a form and you
+            choose to fill it in, the details you enter, such as your name and email address, are
+            collected by ConvertBox and passed to us. We handle them as described in this policy.
+          </li>
+        </ul>
+        <p>
+          You can close any message, and you do not need to respond to one to use this site. You
+          can also block or delete cookies in your browser settings; the rest of the site works
+          without them. ConvertBox handles the information it receives under its own privacy
+          policy.
         </p>
       </>
     ),
@@ -91,6 +130,7 @@ const SECTIONS: LegalSection[] = [
           <li>review your self-assessment results and, if you would like, discuss them with you;</li>
           <li>schedule and prepare for a conversation with you;</li>
           <li>consider and arrange speaking engagements;</li>
+          <li>show you promotional messages on this site, as described above;</li>
           <li>operate, maintain and protect this website; and</li>
           <li>meet our legal obligations.</li>
         </ul>
@@ -109,8 +149,8 @@ const SECTIONS: LegalSection[] = [
         <ul>
           <li>
             <strong>Service providers.</strong> Companies that host this website, store form
-            submissions, deliver our email and provide scheduling act on our behalf and may handle
-            your information to provide those services.
+            submissions, deliver our email, provide scheduling and display our promotional
+            messages act on our behalf and may handle your information to provide those services.
           </li>
           <li>
             <strong>Legal reasons.</strong> When we are required to by law, or when it is necessary

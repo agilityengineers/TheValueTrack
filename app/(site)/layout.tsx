@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Open_Sans, Poppins } from 'next/font/google';
+import ConvertBox from '@/components/ConvertBox';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import ScrollReveal from '@/components/ScrollReveal';
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <ScrollReveal />
+        <ConvertBox />
       </body>
     </html>
   );
