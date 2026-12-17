@@ -1,102 +1,129 @@
 import Image from 'next/image';
-import { images, links, location, phone } from '@/lib/site';
-import { LinkedInIcon } from './icons';
+import Link from 'next/link';
+import { email, images, links, phone, routes, tagline } from '@/lib/site';
+import { ExternalLinkIcon, LinkedInIcon } from './icons';
 
-const EXPLORE_LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'Services', href: '#services' },
-  { label: 'Why Us', href: '#why' },
-  { label: 'About', href: '#about' },
-];
-
+// Deck slide 53. Columns follow the header navigation.
 const SERVICE_LINKS = [
-  { label: 'Value Building', href: links.valueBuilding },
-  { label: 'Sell Your Business', href: links.sellYourBusiness },
-  { label: 'Business Valuation', href: links.businessValuation },
-  { label: 'Speaking', href: links.speaking },
+  { label: 'Value Growth', href: routes.valueGrowth },
+  { label: 'Business Exit & M&A', href: routes.businessExit },
+  { label: 'Business Valuation', href: routes.valuation },
 ];
 
-const FOOTER_LINK_CLASS = 'text-footer-text transition-colors hover:text-mint';
+const COMPANY_LINKS = [
+  { label: 'About', href: routes.about },
+  { label: 'Speaking & Media', href: routes.speaking },
+  { label: 'Contact', href: routes.contact },
+];
+
+const RESOURCE_LINKS = [
+  { label: 'Blog', href: routes.blog },
+  { label: 'FAQ', href: routes.faq },
+  { label: 'Self-Assessment', href: routes.assessment },
+];
+
+const FOOTER_LINK_CLASS = 'text-footer-text transition-colors hover:text-white';
+const HEADING_CLASS = 'mb-5 font-display text-base font-semibold text-white';
+
+function LinkColumn({ title, items }: { title: string; items: { label: string; href: string }[] }) {
+  return (
+    <nav aria-label={title}>
+      <h2 className={HEADING_CLASS}>{title}</h2>
+      <ul className="flex flex-col gap-3 text-[14.5px]">
+        {items.map(({ label, href }) => (
+          <li key={label}>
+            <Link href={href} className={FOOTER_LINK_CLASS}>
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 export default function Footer() {
   return (
-    <footer className="bg-footer text-footer-text">
-      <div className="mx-auto grid max-w-shell grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-11 px-6 pb-10 pt-[70px]">
-        <div>
-          <Image
-            src={images.logo}
-            alt="The Value Track"
-            width={262}
-            height={69}
-            style={{ height: '46px', width: 'auto', filter: 'grayscale(1) brightness(0) invert(0.78)' }}
-          />
-          <p className="mb-[22px] mt-[18px] max-w-[280px] text-sm leading-[1.8]">
-            Helping business owners get the most out of their life’s work — building value, and
-            selling the right way.
+    <footer className="on-dark bg-navy text-footer-text">
+      <div className="mx-auto grid max-w-shell gap-x-10 gap-y-11 px-6 pb-11 pt-[70px] sm:grid-cols-2 desk:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
+        <div className="sm:col-span-2 desk:col-span-1">
+          <Link href={routes.home} aria-label="The Value Track — home" className="inline-block">
+            <Image
+              src={images.logoWhite}
+              alt="The Value Track Advisory Partners"
+              className="h-[50px] w-auto"
+            />
+          </Link>
+          <p className="mt-5 font-display text-[16px] font-semibold leading-snug text-white">
+            {tagline}
           </p>
+          <p className="mb-[22px] mt-2 text-[14.5px] leading-[1.7]">Value Growth and Exit Advisory</p>
           <a
             href={links.linkedin}
-            aria-label="The Value Track on LinkedIn"
-            className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-[rgba(255,255,255,0.08)] transition-colors duration-[250ms] hover:bg-mint"
+            target="_blank"
+            rel="noopener"
+            aria-label="David Shavzin on LinkedIn (opens in a new tab)"
+            className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-[250ms] hover:bg-brand"
           >
-            <LinkedInIcon size={16} fill="#fff" />
+            <LinkedInIcon size={16} />
           </a>
         </div>
-        <nav aria-label="Explore">
-          <h3 className="mb-5 font-display text-base font-semibold text-white">Explore</h3>
-          <ul className="flex flex-col gap-3 text-sm">
-            {EXPLORE_LINKS.map(({ label, href }) => (
+
+        <LinkColumn title="Services" items={SERVICE_LINKS} />
+        <LinkColumn title="Company" items={COMPANY_LINKS} />
+
+        <nav aria-label="Resources">
+          <h2 className={HEADING_CLASS}>Resources</h2>
+          <ul className="flex flex-col gap-3 text-[14.5px]">
+            {RESOURCE_LINKS.map(({ label, href }) => (
               <li key={label}>
-                <a href={href} className={FOOTER_LINK_CLASS}>
+                <Link href={href} className={FOOTER_LINK_CLASS}>
                   {label}
-                </a>
+                </Link>
               </li>
             ))}
+            <li>
+              <a
+                href={links.insights}
+                target="_blank"
+                rel="noopener"
+                className={`inline-flex items-center gap-1.5 ${FOOTER_LINK_CLASS}`}
+              >
+                Insights
+                <ExternalLinkIcon size={12} />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
           </ul>
         </nav>
-        <nav aria-label="Services">
-          <h3 className="mb-5 font-display text-base font-semibold text-white">Services</h3>
-          <ul className="flex flex-col gap-3 text-sm">
-            {SERVICE_LINKS.map(({ label, href }) => (
-              <li key={label}>
-                <a href={href} className={FOOTER_LINK_CLASS}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+
         <div>
-          <h3 className="mb-5 font-display text-base font-semibold text-white">Get In Touch</h3>
-          <ul className="flex flex-col gap-3 text-sm">
+          <h2 className={HEADING_CLASS}>Get in Touch</h2>
+          <ul className="flex flex-col gap-3 text-[14.5px]">
             <li>
               <a href={phone.href} className={FOOTER_LINK_CLASS}>
                 {phone.display}
               </a>
             </li>
             <li>
-              <a href={links.contactPage} className={FOOTER_LINK_CLASS}>
-                Contact Us
+              <a href={email.href} className={`break-all ${FOOTER_LINK_CLASS}`}>
+                {email.display}
               </a>
             </li>
             <li>
-              <a href={links.faq} className={FOOTER_LINK_CLASS}>
-                FAQ
+              <a href={links.booking} target="_blank" rel="noopener" className={FOOTER_LINK_CLASS}>
+                Schedule a conversation
+                <span className="sr-only"> (opens Calendly in a new tab)</span>
               </a>
-            </li>
-            <li>
-              <span>{location}</span>
             </li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/[0.08]">
-        <p className="mx-auto max-w-shell px-6 py-[22px] text-[13px] text-[#7e868d]">
-          Copyright © 2010 – 2026 The Value Track. All rights reserved.&nbsp;{' '}
-          <span className="text-[#5f676e]">
-            Demo site — design language adapted from a financial-services template; content sourced
-            from getonthevaluetrack.com.
-          </span>
+      <div className="border-t border-white/10">
+        {/* TODO: add Newsletter, Privacy and Terms links here once David supplies the
+            newsletter destination and the policy pages (deck slide 53). */}
+        <p className="mx-auto max-w-shell px-6 py-[22px] text-[13px] text-footer-fine">
+          Copyright © 2010 – {new Date().getFullYear()} The Value Track. All rights reserved.
         </p>
       </div>
     </footer>

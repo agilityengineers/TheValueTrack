@@ -1,14 +1,5 @@
 import { NextResponse } from 'next/server';
-
-// Mirrors the client-side rules (see components/ContactForm.tsx / handoff README).
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
-
-type ContactPayload = {
-  name: string;
-  email: string;
-  phone: string;
-  message: string;
-};
+import { validateContact, type ContactFields } from '@/lib/contact';
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -18,31 +9,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: 'Invalid JSON body.' }, { status: 400 });
   }
 
-  const raw = (body ?? {}) as Partial<Record<keyof ContactPayload, unknown>>;
-  const submission: ContactPayload = {
-    name: typeof raw.name === 'string' ? raw.name.trim() : '',
-    email: typeof raw.email === 'string' ? raw.email.trim() : '',
-    phone: typeof raw.phone === 'string' ? raw.phone.trim() : '',
-    message: typeof raw.message === 'string' ? raw.message.trim() : '',
+  const raw = (body ?? {}) as Partial<Record<keyof ContactFields, unknown>>;
+  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+  const submission: ContactFields = {
+    name: text(raw.name),
+    company: text(raw.company),
+    email: text(raw.email),
+    phone: text(raw.phone),
+    topic: text(raw.topic),
+    message: text(raw.message),
   };
 
-  const errors: Partial<Record<keyof ContactPayload, string>> = {};
-  if (!submission.name) errors.name = 'Please enter your name.';
-  if (!submission.email) errors.email = 'Please enter your email.';
-  else if (!EMAIL_RE.test(submission.email)) errors.email = 'Please enter a valid email address.';
-  if (!submission.message) errors.message = 'Please tell us a bit about your business.';
-
+  const errors = validateContact(submission);
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, errors }, { status: 400 });
   }
 
   // ==========================================================================
-  // TODO: Connect a real email / form service before go-live.
-  // Replace the console.log below with delivery to e.g.:
-  //   - a transactional email API (Resend, SendGrid, Postmark) sending to the
-  //     Value Track inbox,
-  //   - a form service (Formspree, Basin) or CRM webhook (HubSpot),
-  // and add spam protection (honeypot / rate limit / turnstile) as needed.
+  // TODO: Deliver submissions before go-live. Nothing is emailed or stored yet.
+  // The plan stores each submission as a lead in the admin and emails David
+  // (routing to david@getonthevaluetrack.com); that needs the database and the
+  // email sender chosen for hosting. Add spam protection (honeypot / rate
+  // limit / Turnstile) at the same time.
   // ==========================================================================
   console.log('[contact] New submission:', {
     ...submission,

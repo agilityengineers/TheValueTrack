@@ -1,13 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [
-      // Placeholder photography (see lib/site.ts) — swap for licensed brand imagery.
-      { protocol: 'https', hostname: 'images.unsplash.com' },
-      // The Value Track logo, hotlinked from the live site for now.
-      { protocol: 'https', hostname: 'getonthevaluetrack.com' },
-    ],
-  },
+  // The current WordPress site serves every page and post with a trailing
+  // slash (/value-building/, /your-company-is-losing-value/). Matching that
+  // keeps each address identical after the move.
+  trailingSlash: true,
 };
 
 export default nextConfig;

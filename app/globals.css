@@ -4,8 +4,8 @@
 
 html {
   scroll-behavior: smooth;
-  /* Anchor targets clear the sticky top bar + header. */
-  scroll-padding-top: 140px;
+  /* Anchor targets clear the sticky header. */
+  scroll-padding-top: 110px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -15,12 +15,17 @@ html {
 }
 
 ::selection {
-  background: #43c3a0;
+  background: #115e30;
   color: #fff;
 }
 
-/* Visible keyboard focus for links and buttons. */
+/* Visible keyboard focus for links and buttons. Sections with a dark or
+   green background set --focus to white (see the `on-dark` class). */
 :focus-visible {
-  outline: 2px solid #43c3a0;
+  outline: 2px solid var(--focus, #115e30);
   outline-offset: 2px;
+}
+
+.on-dark {
+  --focus: #ffffff;
 }
