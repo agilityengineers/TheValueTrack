@@ -268,7 +268,7 @@ export interface Topic {
   createdAt: string;
 }
 /**
- * Talks, podcasts, panels and workshops shown on the Speaking & Media page. Add a photo or logo if you have one; the card still looks complete without.
+ * Talks, podcasts, panels and workshops shown on the Speaking & Media page. Add a title, photo or logo if you have one; the card still looks complete without.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "engagements".
@@ -276,7 +276,14 @@ export interface Topic {
 export interface Engagement {
   id: number;
   organization: string;
-  title: string;
+  /**
+   * Optional. Leave empty to show the organization alone.
+   */
+  title?: string | null;
+  /**
+   * Optional. The organization’s name and logo on the card link to it. A full web address, starting with https://
+   */
+  website?: string | null;
   type: 'Speaking' | 'Podcast' | 'Panel' | 'Workshop';
   /**
    * Optional.
@@ -292,9 +299,17 @@ export interface Engagement {
    */
   logo?: (number | null) | Media;
   /**
+   * Used when no photo is uploaded above.
+   */
+  bundledPhoto?: string | null;
+  /**
    * Used when no photo or logo is uploaded above.
    */
   bundledLogo?: string | null;
+  /**
+   * This clip plays on the card. Clear the box to take the clip off the card; it cannot be put back from here.
+   */
+  bundledClip?: string | null;
   /**
    * Up to three featured engagements are shown at the top of the page.
    */
@@ -535,12 +550,15 @@ export interface TopicsSelect<T extends boolean = true> {
 export interface EngagementsSelect<T extends boolean = true> {
   organization?: T;
   title?: T;
+  website?: T;
   type?: T;
   date?: T;
   mediaUrl?: T;
   photo?: T;
   logo?: T;
+  bundledPhoto?: T;
   bundledLogo?: T;
+  bundledClip?: T;
   featured?: T;
   visible?: T;
   updatedAt?: T;
@@ -756,6 +774,7 @@ export interface SeedState {
     | boolean
     | null;
   engagements?: boolean | null;
+  engagementMedia?: boolean | null;
   testimonials?: boolean | null;
   assessment?: boolean | null;
   updatedAt?: string | null;
@@ -792,6 +811,7 @@ export interface SeedStateSelect<T extends boolean = true> {
   topics?: T;
   postSlugs?: T;
   engagements?: T;
+  engagementMedia?: T;
   testimonials?: T;
   assessment?: T;
   updatedAt?: T;

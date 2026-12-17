@@ -1,27 +1,35 @@
 import type { Payload } from 'payload';
 import { assessmentStatements, DEFAULT_BANDS } from '../lib/assessment';
 import { loadBlogSnapshot } from '../lib/blogSnapshot';
+import { engagements as startingEngagements, type Engagement } from '../lib/speaking';
 
 // First-run content. Runs when the admin starts against a database: anything
 // not yet loaded is loaded once, and the SeedState global records it so it is
 // never loaded again — even if the content is later deleted on purpose.
 
-const ENGAGEMENTS = [
-  {
-    organization: 'Vistage',
-    title: 'Value growth, valuation and exit readiness.',
-    // The logo shown on the previous site's speaking page.
-    bundledLogo: '/images/speaking/vistage-logo.jpg',
-  },
-  {
-    organization: 'National Salon Suites Conference',
-    title: 'Exit Strategy and What It’s Worth.',
-  },
-  {
-    organization: 'Atlanta Airport Chamber',
-    title: 'What’s Keeping Your Business from Growing?',
-  },
-];
+// The starting engagements are the list in lib/speaking.ts — the same list the
+// page shows when no database is connected.
+const engagementData = (item: Engagement) => ({
+  organization: item.organization,
+  title: item.title,
+  type: item.type,
+  // A year and month alone ("2026-10") is stored as the first of that month.
+  date: item.date ? (item.date.length === 7 ? `${item.date}-01` : item.date) : undefined,
+  website: item.website,
+  mediaUrl: item.mediaUrl,
+  bundledPhoto: item.photo,
+  bundledLogo: item.logo,
+  bundledClip: item.clip,
+  featured: item.featured,
+  visible: item.approved,
+});
+
+// The three engagements the first version of the site loaded, by organization.
+// On a database that already has them, only their missing details are filled in.
+const FIRST_ENGAGEMENTS = new Set(['Vistage', 'National Salon Suites Conference', 'Atlanta Airport Chamber']);
+
+// The details added to the starting engagements after the first version.
+const ADDED_DETAILS = ['website', 'bundledPhoto', 'bundledLogo', 'bundledClip'] as const;
 
 // The two quotes on the previous home page, word for word. They stay hidden
 // until someone ticks "Show on website".
@@ -45,7 +53,7 @@ const TESTIMONIALS = [
 // Seeding must not try to refresh page caches: there is no web request.
 const context = { disableRevalidate: true };
 
-type SeedKey = 'topics' | 'engagements' | 'testimonials' | 'assessment';
+type SeedKey = 'topics' | 'engagements' | 'engagementMedia' | 'testimonials' | 'assessment';
 
 export async function seedIfNeeded(payload: Payload) {
   const state = await payload.findGlobal({ slug: 'seed-state' });
@@ -67,15 +75,15 @@ export async function seedIfNeeded(payload: Payload) {
   }
 
   if (!done('engagements')) {
-    for (const engagement of ENGAGEMENTS) {
-      await payload.create({
-        collection: 'engagements',
-        data: { ...engagement, type: 'Speaking', featured: true, visible: true },
-        context,
-      });
+    for (const engagement of startingEngagements) {
+      await payload.create({ collection: 'engagements', data: engagementData(engagement), context });
     }
     await mark('engagements');
-    payload.logger.info(`Seeded ${ENGAGEMENTS.length} speaking engagements.`);
+    await mark('engagementMedia');
+    payload.logger.info(`Seeded ${startingEngagements.length} speaking engagements.`);
+  } else if (!done('engagementMedia')) {
+    await addEngagementMedia(payload);
+    await mark('engagementMedia');
   }
 
   if (!done('testimonials')) {
@@ -91,6 +99,51 @@ export async function seedIfNeeded(payload: Payload) {
   }
 
   await seedBlog(payload, done('topics'), () => mark('topics'), state.postSlugs);
+}
+
+/**
+ * Brings a database loaded by the first version of the site up to the current
+ * starting engagements, once. That version loaded three engagements with no
+ * websites and one logo. Here each of those still in the admin gets the details
+ * it lacks — nothing an editor entered is changed, and one deleted since is not
+ * brought back — and the engagements added to the list afterwards are created.
+ */
+async function addEngagementMedia(payload: Payload) {
+  let updated = 0;
+  let created = 0;
+
+  for (const engagement of startingEngagements) {
+    const data = engagementData(engagement);
+    const { docs } = await payload.find({
+      collection: 'engagements',
+      where: { organization: { equals: engagement.organization } },
+      limit: 1,
+      depth: 0,
+    });
+    const existing = docs[0];
+
+    if (existing) {
+      // A picture uploaded in the admin is the editor's choice, so it keeps showing.
+      const hasOwnPicture = Boolean(existing.photo || existing.logo);
+      const missing = Object.fromEntries(
+        ADDED_DETAILS.filter((key) => {
+          if (existing[key] || !data[key]) return false;
+          return !(hasOwnPicture && (key === 'bundledPhoto' || key === 'bundledLogo'));
+        }).map((key) => [key, data[key]]),
+      );
+      if (Object.keys(missing).length) {
+        await payload.update({ collection: 'engagements', id: existing.id, data: missing, context });
+        updated += 1;
+      }
+    } else if (!FIRST_ENGAGEMENTS.has(engagement.organization)) {
+      await payload.create({ collection: 'engagements', data, context });
+      created += 1;
+    }
+  }
+
+  payload.logger.info(
+    `Speaking engagements: added details to ${updated} and loaded ${created} more.`,
+  );
 }
 
 /**

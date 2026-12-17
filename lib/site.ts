@@ -3,6 +3,7 @@
 
 import advisoryTeamImage from '@/public/images/advisory-team-meeting.jpg';
 import davidHeadshotImage from '@/public/images/david-shavzin-headshot.jpg';
+import davidSpeakingHeadshotImage from '@/public/images/david-shavzin-speaking-headshot.jpg';
 import davidSpeakingImage from '@/public/images/david-shavzin-speaking.jpg';
 import heroImage from '@/public/images/hero-owners-warehouse.jpg';
 import leadershipTeamImage from '@/public/images/leadership-team-manufacturing.jpg';
@@ -15,7 +16,8 @@ import ownersInConversationImage from '@/public/images/owners-in-conversation.jp
 // All images are hosted with the site (nothing loads from the WordPress site).
 // The six editorial photographs are the images from David's refresh deck,
 // enlarged from 764px-wide copies — replace them with the full-size originals
-// when they arrive. The headshot and the speaking photo are David's own.
+// when they arrive. The headshot and the two speaking photos are David's own;
+// the speaking ones are his full-size originals.
 //
 // Where each one is used, so no photo repeats within a page:
 //   hero                  Home hero
@@ -24,6 +26,8 @@ import ownersInConversationImage from '@/public/images/owners-in-conversation.jp
 //   leadershipTeam        Value Growth hero
 //   ownerReflecting       Business Exit hero
 //   ownerAdvisorReview    Business Valuation hero
+//   davidSpeaking         Speaking & Media hero (at the Morehouse podium)
+//   davidSpeakingHeadshot Speaking engagement cards with no photo or logo of their own
 export const images = {
   logo: logoImage,
   // White version of the same logo for the navy footer.
@@ -36,6 +40,8 @@ export const images = {
   ownerAdvisorReview: ownerAdvisorReviewImage,
   davidHeadshot: davidHeadshotImage,
   davidSpeaking: davidSpeakingImage,
+  // David's default speaking headshot: a close-up with no organization's signage.
+  davidSpeakingHeadshot: davidSpeakingHeadshotImage,
 } as const;
 
 // Page addresses match the current site exactly (trailing slash included).

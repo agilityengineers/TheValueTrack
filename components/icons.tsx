@@ -88,6 +88,22 @@ export function ExternalLinkIcon({ size = 13, ...props }: IconProps) {
   );
 }
 
+export function DownloadIcon({ size = 15, ...props }: IconProps) {
+  return (
+    <svg {...line(size, 2.2, props)}>
+      <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
+    </svg>
+  );
+}
+
+export function PlayIcon({ size = 24, ...props }: IconProps) {
+  return (
+    <svg {...svgProps(size, props)} fill="currentColor">
+      <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11.5-6.86a1 1 0 0 0 0-1.72L9.5 4.28A1 1 0 0 0 8 5.14z" />
+    </svg>
+  );
+}
+
 /* ---- Stats strip (42px, stroke 1.6) ---- */
 
 export function ChartIcon({ size = 42, ...props }: IconProps) {

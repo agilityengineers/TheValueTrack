@@ -3,13 +3,16 @@ import EngagementCard from './EngagementCard';
 import SectionHeading from './SectionHeading';
 import SpeakingCatalog from './SpeakingCatalog';
 
-// Featured engagements, then the full catalog (deck slides 38–39). Managed in
-// the admin (Speaking engagements); an entry shows while "Show on website" is ticked.
+// Featured engagements, then the catalog of all the others (deck slides 38–39).
+// Managed in the admin (Speaking engagements); an entry shows while "Show on
+// website" is ticked. An engagement appears once: the three in the featured row
+// are not repeated in the catalog directly beneath it.
 export default async function SpeakingEngagements() {
   const all = await getEngagements();
   if (all.length === 0) return null;
 
   const featured = all.filter((item) => item.featured).slice(0, 3);
+  const others = all.filter((item) => !featured.includes(item));
 
   return (
     <>
@@ -34,7 +37,7 @@ export default async function SpeakingEngagements() {
       )}
 
       {/* The catalog earns its place once there is more to show than the featured row. */}
-      {all.length > featured.length && (
+      {others.length > 0 && (
         <section aria-labelledby="catalog-heading" className="bg-white py-24">
           <div className="mx-auto max-w-shell px-6">
             <SectionHeading
@@ -42,7 +45,7 @@ export default async function SpeakingEngagements() {
               eyebrow="Appearances & Media"
               title="Explore appearances and media."
             />
-            <SpeakingCatalog engagements={all} />
+            <SpeakingCatalog engagements={others} />
           </div>
         </section>
       )}

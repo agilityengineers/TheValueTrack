@@ -16,6 +16,8 @@ export const SeedState: GlobalConfig = {
     // that are not on this list, so a post deleted in the admin never comes back.
     { name: 'postSlugs', type: 'json' },
     { name: 'engagements', type: 'checkbox', defaultValue: false },
+    // The websites, logos, photos and clip added to the starting engagements later.
+    { name: 'engagementMedia', type: 'checkbox', defaultValue: false },
     { name: 'testimonials', type: 'checkbox', defaultValue: false },
     { name: 'assessment', type: 'checkbox', defaultValue: false },
   ],
