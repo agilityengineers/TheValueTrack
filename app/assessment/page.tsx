@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import PlaceholderPage from '@/components/PlaceholderPage';
+import AssessmentTool from '@/components/AssessmentTool';
+import PageHero from '@/components/PageHero';
 
 export const metadata: Metadata = {
   title: 'Business Readiness Self-Assessment',
@@ -7,13 +8,19 @@ export const metadata: Metadata = {
   alternates: { canonical: '/assessment/' },
 };
 
-// Holding page — headline and introduction from deck slide 12. The full page is a later phase.
+// Self-assessment — deck slides 12, 17 and 54. Statements and score bands live
+// in lib/assessment.ts.
 export default function AssessmentPage() {
   return (
-    <PlaceholderPage
-      eyebrow="Self-Assessment"
-      title="How ready is your business for its next chapter?"
-      intro="Take a quick self-assessment of your business and personal readiness. Identify the areas that deserve attention and, if helpful, discuss your results with us."
-    />
+    <>
+      <div className="print:hidden">
+        <PageHero
+          eyebrow="Self-Assessment"
+          title="How ready is your business for its next chapter?"
+          intro="Take a quick self-assessment of your business and personal readiness. Identify the areas that deserve attention and, if helpful, discuss your results with us."
+        />
+      </div>
+      <AssessmentTool />
+    </>
   );
 }

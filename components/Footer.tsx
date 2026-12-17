@@ -44,7 +44,7 @@ function LinkColumn({ title, items }: { title: string; items: { label: string; h
 
 export default function Footer() {
   return (
-    <footer className="on-dark bg-navy text-footer-text">
+    <footer className="on-dark bg-navy text-footer-text print:hidden">
       <div className="mx-auto grid max-w-shell gap-x-10 gap-y-11 px-6 pb-11 pt-[70px] sm:grid-cols-2 desk:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
         <div className="sm:col-span-2 desk:col-span-1">
           <Link href={routes.home} aria-label="The Value Track — home" className="inline-block">

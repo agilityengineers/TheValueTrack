@@ -132,7 +132,7 @@ export default function Header() {
   return (
     <>
       {/* Top utility bar: phone, contact, LinkedIn */}
-      <div className="on-dark bg-navy-dark text-[13.5px] text-navy-light">
+      <div className="on-dark bg-navy-dark text-[13.5px] text-navy-light print:hidden">
         <div className="mx-auto flex min-h-[44px] max-w-shell items-center justify-between gap-4 px-6">
           <a
             href={phone.href}
@@ -160,7 +160,7 @@ export default function Header() {
 
       {/* Sticky header */}
       <header
-        className={`sticky top-0 z-[60] bg-white transition-shadow duration-300 ${scrolled ? 'shadow-header' : 'shadow-none'}`}
+        className={`sticky top-0 z-[60] bg-white transition-shadow duration-300 print:hidden ${scrolled ? 'shadow-header' : 'shadow-none'}`}
       >
         <div className="mx-auto flex min-h-[84px] max-w-shell items-center justify-between gap-5 px-6">
           <Link href={routes.home} aria-label="The Value Track — home" className="inline-flex shrink-0 items-center">

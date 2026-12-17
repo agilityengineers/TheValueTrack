@@ -20,12 +20,12 @@ palette, the header, what the home page says, and how many pages sit behind it.
 | 3. Service pages | Value Growth, Business Exit & M&A, Valuation, About | Done — awaiting David's review |
 | 4. Blog | Import 42 posts at their existing addresses; editor | Holding page only |
 | 5. Speaking & Media, FAQ, Contact | Catalog, 15 FAQs, booking | Done; engagements hidden until David verifies his list |
-| 6. Assessment, forms, leads | Self-scoring assessment, lead pipeline | Holding page only |
+| 6. Assessment, forms, leads | Self-scoring assessment, lead pipeline | Assessment built; results are logged only until the admin stores leads |
 | 7. Launch preparation | Redirects, sitemap, structured data, analytics | Not started (FAQ structured data is in) |
 
 Still to do in Phase 1: install the admin (Payload CMS is the recommendation). That needs the
 hosting decisions first — a Postgres database, storage for uploaded images, and an email sender.
-The blog and the self-assessment wait on it, because both store content or leads.
+The blog waits on it, because posts need somewhere to live and be edited.
 
 ## Run & Deploy
 
@@ -67,12 +67,12 @@ Every address matches the current WordPress site exactly, trailing slash include
 | FAQ | `/sell-business-faq/` | Built | 42–43 |
 | Blog | `/blog/` | Holding page | 45–47 |
 | Contact | `/contact-us/` | Built | 51–52 |
-| Self-assessment (new) | `/assessment/` | Holding page | 54 |
+| Self-assessment (new) | `/assessment/` | Built | 12, 17, 54 |
 | Client-quotes design preview | `/preview/client-quotes/` | Review only, never indexed | 11 |
 | Speaking engagements design preview | `/preview/speaking/` | Review only, never indexed | 38–39 |
 
-The two holding pages (`components/PlaceholderPage.tsx`) carry each page's headline and
-introduction from the deck and keep the navigation working during review. Neither is meant to be
+The one holding page left, the blog (`components/PlaceholderPage.tsx`), carries its headline and
+introduction from the deck and keeps the navigation working during review. It is not meant to be
 published.
 
 Page copy is the deck's own wording, checked sentence by sentence against the deck. The deck
@@ -130,6 +130,21 @@ three entries there now are the deck's unverified candidates, so the live page s
 
 The **speaking inquiry form** is `ContactForm` in `mode="speaking"`: same endpoint, topic fixed to
 "Speaking", with an event date and a format in place of the topic picker.
+
+## Self-assessment
+
+`/assessment/` (`components/AssessmentTool.tsx`) runs in three steps on one page: name and email,
+a yes or no for each statement, then the score, the areas answered "no", and the offer of a
+complimentary 30-minute debrief (the Calendly link opens with the visitor's name and email filled
+in). The results print as a one-page sheet.
+
+- **Statements** are in `lib/assessment.ts`. The ten there are the deck's draft (slide 54), word
+  for word. David is supplying his final fifteen: replace the list and nothing else changes.
+- **Score bands** are the deck's three (prioritize foundations, address gaps, build on strengths)
+  with its cut-offs converted to shares of the maximum, so they hold for any number of statements:
+  below 35%, 35–69%, 70% and above. David still needs to confirm them.
+- **Results** go to `app/api/assessment/route.ts`, which re-scores them on the server and logs
+  them. Nothing is stored or emailed yet.
 
 ## Design tokens
 
@@ -191,9 +206,11 @@ breaks when it is switched off.
 
 ## Wiring left for production
 
-- **Form delivery.** `app/api/contact/route.ts` validates and logs each submission from the
-  contact form and the speaking inquiry form; it does not email or store anything yet. See the
-  `TODO` there.
+- **Form delivery.** `app/api/contact/route.ts` (contact and speaking inquiries) and
+  `app/api/assessment/route.ts` (self-assessment results) validate and log each submission; they
+  do not email or store anything yet. See the `TODO` in each.
+- **Privacy policy.** The assessment and both forms collect names and email addresses. Link the
+  policy from them once David supplies it.
 - **Speaking engagements and downloads.** David's verified list goes in `lib/speaking.ts`; the
   speaker biography, one-sheet and headshot downloads are not on the page until he supplies them.
 - **David's bio** on the About page uses the deck's wording, which he is still confirming.
