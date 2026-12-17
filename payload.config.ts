@@ -72,7 +72,7 @@ export default buildConfig({
     ],
   }),
   email,
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: process.env.PAYLOAD_SECRET || process.env.SESSION_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

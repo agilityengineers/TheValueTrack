@@ -6,6 +6,11 @@ import { fileURLToPath } from 'url';
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    '127.0.0.1',
+    '*.replit.dev',
+    ...(process.env.REPLIT_DEV_DOMAIN ? [process.env.REPLIT_DEV_DOMAIN] : []),
+  ],
   // The current WordPress site serves every page and post with a trailing
   // slash (/value-building/, /your-company-is-losing-value/). Matching that
   // keeps each address identical after the move.

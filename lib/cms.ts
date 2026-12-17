@@ -15,7 +15,8 @@ import { bundledClips, engagements as builtInEngagements } from './speaking';
 import { testimonials as builtInTestimonials } from './testimonials';
 
 /** True when a database and secret are set, so the admin can run. */
-export const cmsConfigured = () => Boolean(process.env.DATABASE_URL && process.env.PAYLOAD_SECRET);
+export const cmsConfigured = () =>
+  Boolean(process.env.DATABASE_URL && (process.env.PAYLOAD_SECRET || process.env.SESSION_SECRET));
 
 // After a failed connection, wait before trying again so a database outage
 // slows pages by one timeout rather than by one per request.
