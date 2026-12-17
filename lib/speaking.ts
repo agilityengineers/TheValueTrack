@@ -1,11 +1,11 @@
 import type { StaticImageData } from 'next/image';
+import vistageLogo from '@/public/images/speaking/vistage-logo.jpg';
 
 // Speaking & Media content (deck slides 37–39).
 //
-// An engagement appears on the site only once it is marked `approved: true`.
-// The three below are the deck's candidate "featured engagements"; its notes
-// ask David to verify dates, titles, participation and permission first, so
-// they stay hidden until he does. The full list he is assembling goes here.
+// An engagement appears on the site only when it is marked `approved: true`.
+// The three below are the deck's featured engagements, approved for use as the
+// deck states them. Add David's fuller list here as he assembles it.
 
 export const ENGAGEMENT_TYPES = ['Speaking', 'Podcast', 'Panel', 'Workshop'] as const;
 export type EngagementType = (typeof ENGAGEMENT_TYPES)[number];
@@ -42,8 +42,10 @@ export const engagements: Engagement[] = [
     organization: 'Vistage',
     title: 'Value growth, valuation and exit readiness.',
     type: 'Speaking',
+    // The logo shown on the current site's speaking page.
+    logo: vistageLogo,
     featured: true,
-    approved: false,
+    approved: true,
   },
   {
     id: 'national-salon-suites-conference',
@@ -51,7 +53,7 @@ export const engagements: Engagement[] = [
     title: 'Exit Strategy and What It’s Worth.',
     type: 'Speaking',
     featured: true,
-    approved: false,
+    approved: true,
   },
   {
     id: 'atlanta-airport-chamber',
@@ -59,7 +61,7 @@ export const engagements: Engagement[] = [
     title: 'What’s Keeping Your Business from Growing?',
     type: 'Speaking',
     featured: true,
-    approved: false,
+    approved: true,
   },
 ];
 

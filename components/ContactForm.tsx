@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   CONTACT_TOPICS,
@@ -9,7 +10,7 @@ import {
   type ContactErrors,
   type ContactFields,
 } from '@/lib/contact';
-import { phone } from '@/lib/site';
+import { phone, routes } from '@/lib/site';
 import { CheckIcon } from './icons';
 
 const LABEL_CLASS = 'mb-[7px] block font-display text-[13px] font-semibold text-ink';
@@ -236,6 +237,13 @@ export default function ContactForm({ mode = 'general' }: { mode?: 'general' | '
             </p>
           )}
         </div>
+        <p className="text-[12.5px] leading-[1.6] text-muted sm:col-span-2">
+          We use your details only to respond to you. See our{' '}
+          <Link href={routes.privacy} className="font-semibold text-brand underline underline-offset-2">
+            Privacy Policy
+          </Link>
+          .
+        </p>
         {submitError && (
           <div role="alert" className="text-[12.5px] text-error sm:col-span-2">
             {submitError}

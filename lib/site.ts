@@ -52,6 +52,8 @@ export const routes = {
   blog: '/blog/',
   contact: '/contact-us/',
   assessment: '/assessment/',
+  privacy: '/privacy/',
+  terms: '/terms/',
 } as const;
 
 export const links = {

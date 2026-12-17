@@ -71,7 +71,6 @@ export default function AboutPage() {
         id="founder-heading"
         eyebrow="Founder"
         title="David Shavzin"
-        // TODO: David is confirming these facts and will supply final About text.
         body="David brings 12 years of corporate M&A, finance and operations experience and more than 25 years advising business owners. He co-founded XPX Atlanta and served as its president, and is a past president of IMC Georgia."
         mediaSide="left"
         media={

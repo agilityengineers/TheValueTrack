@@ -120,11 +120,22 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        {/* TODO: add Newsletter, Privacy and Terms links here once David supplies the
-            newsletter destination and the policy pages (deck slide 53). */}
-        <p className="mx-auto max-w-shell px-6 py-[22px] text-[13px] text-footer-fine">
-          Copyright © 2010 – {new Date().getFullYear()} The Value Track. All rights reserved.
-        </p>
+        {/* TODO: add a Newsletter link here once David chooses its destination (deck slide 53). */}
+        <div className="mx-auto flex max-w-shell flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-[22px] text-[13px] text-footer-fine">
+          <p>Copyright © 2010 – {new Date().getFullYear()} The Value Track. All rights reserved.</p>
+          <ul className="flex gap-6">
+            <li>
+              <Link href={routes.privacy} className="transition-colors hover:text-white">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link href={routes.terms} className="transition-colors hover:text-white">
+                Terms of Use
+              </Link>
+            </li>
+          </ul>
+        </div>
       </div>
     </footer>
   );

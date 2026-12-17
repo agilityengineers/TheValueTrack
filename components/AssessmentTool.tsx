@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import {
   assessmentStatements,
@@ -10,7 +11,7 @@ import {
   type AssessmentContactErrors,
   type AssessmentResult,
 } from '@/lib/assessment';
-import { images, links, phone } from '@/lib/site';
+import { images, links, phone, routes } from '@/lib/site';
 import { btnPrimary, eyebrow } from '@/lib/styles';
 import { CheckIcon, ExternalLinkIcon } from './icons';
 
@@ -164,9 +165,13 @@ export default function AssessmentTool() {
                   )}
                 </div>
               </div>
-              {/* TODO: link the privacy policy here once David supplies it. */}
               <p className="mt-5 text-[13.5px] leading-[1.6] text-muted">
                 Your answers are confidential. The Value Track may contact you about your results.
+                See our{' '}
+                <Link href={routes.privacy} className="font-semibold text-brand underline underline-offset-2">
+                  Privacy Policy
+                </Link>
+                .
               </p>
               <button type="submit" className={`mt-8 cursor-pointer border-0 ${btnPrimary}`}>
                 Begin the Self-Assessment
