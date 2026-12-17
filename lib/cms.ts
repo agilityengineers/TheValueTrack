@@ -11,7 +11,7 @@ import type { Engagement as CmsEngagement, Lead, Media, Post, Topic } from '@/pa
 import { assessmentStatements, DEFAULT_BANDS, type AssessmentBand } from './assessment';
 import { loadBlogSnapshot, type BlogSnapshot, type SnapshotPost } from './blogSnapshot';
 import { readingMinutes, richTextToPlain, summarise } from './richText';
-import { engagements as builtInEngagements } from './speaking';
+import { bundledClips, engagements as builtInEngagements } from './speaking';
 import { testimonials as builtInTestimonials } from './testimonials';
 
 /** True when a database and secret are set, so the admin can run. */
@@ -91,17 +91,40 @@ export async function getTestimonials(includeHidden = false): Promise<SiteTestim
 
 /* ---- Speaking engagements ---- */
 
+/** A video that plays on the page. `aspect` is the picture's width over its height. */
+export type SiteClip = { src: string; poster?: string; aspect: number };
+
 export type SiteEngagement = {
   id: string;
   organization: string;
-  title: string;
+  title?: string;
   type: CmsEngagement['type'];
   date?: string;
+  /** The organization's own website. */
+  website?: string;
+  /** A clip hosted elsewhere, opened in a new tab. */
   mediaUrl?: string;
+  /** A clip shipped with the site, played on the card. */
+  clip?: SiteClip;
   photo?: SiteImage;
   logo?: SiteImage;
   featured: boolean;
 };
+
+// Photos, logos and clips shipped with the site are named by address (see lib/speaking.ts).
+const eventPhoto = (src: string, organization: string): SiteImage => ({
+  src,
+  alt: `David Shavzin speaking: ${organization}`,
+});
+
+const orgLogo = (src: string, organization: string): SiteImage => ({ src, alt: `${organization} logo` });
+
+function bundledClip(src: string | null | undefined): SiteClip | undefined {
+  if (!src) return undefined;
+  const known = bundledClips[src];
+  const [width, height] = known?.picture ?? [16, 9];
+  return { src, poster: known?.poster, aspect: width / height };
+}
 
 export async function getEngagements(): Promise<SiteEngagement[]> {
   const fallback: SiteEngagement[] = builtInEngagements
@@ -112,9 +135,11 @@ export async function getEngagements(): Promise<SiteEngagement[]> {
       title: item.title,
       type: item.type,
       date: item.date,
+      website: item.website,
       mediaUrl: item.mediaUrl,
-      photo: item.photo ? { src: item.photo, alt: `${item.organization} event` } : undefined,
-      logo: item.logo ? { src: item.logo, alt: `${item.organization} logo` } : undefined,
+      clip: bundledClip(item.clip),
+      photo: item.photo ? eventPhoto(item.photo, item.organization) : undefined,
+      logo: item.logo ? orgLogo(item.logo, item.organization) : undefined,
       featured: item.featured,
     }));
 
@@ -130,14 +155,19 @@ export async function getEngagements(): Promise<SiteEngagement[]> {
     return docs.map((doc) => ({
       id: String(doc.id),
       organization: doc.organization,
-      title: doc.title,
+      title: doc.title ?? undefined,
       type: doc.type,
       date: doc.date ? doc.date.slice(0, 10) : undefined,
+      website: doc.website ?? undefined,
       mediaUrl: doc.mediaUrl ?? undefined,
-      photo: mediaImage(doc.photo, 'card'),
+      clip: bundledClip(doc.bundledClip),
+      // An upload in the admin always wins over what shipped with the site.
+      photo:
+        mediaImage(doc.photo, 'card') ??
+        (doc.bundledPhoto ? eventPhoto(doc.bundledPhoto, doc.organization) : undefined),
       logo:
         mediaImage(doc.logo, 'card') ??
-        (doc.bundledLogo ? { src: doc.bundledLogo, alt: `${doc.organization} logo` } : undefined),
+        (doc.bundledLogo ? orgLogo(doc.bundledLogo, doc.organization) : undefined),
       featured: Boolean(doc.featured),
     }));
   }, fallback);

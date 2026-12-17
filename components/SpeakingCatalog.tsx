@@ -7,8 +7,8 @@ import EngagementCard from './EngagementCard';
 
 type Filter = 'All' | EngagementType;
 
-// Every appearance, newest first, with a filter per type (deck slide 39).
-// Only the types that actually have entries get a filter button.
+// The appearances it is given, newest first, with a filter per type (deck
+// slide 39). Only the types that actually have entries get a filter button.
 export default function SpeakingCatalog({ engagements }: { engagements: SiteEngagement[] }) {
   const [filter, setFilter] = useState<Filter>('All');
 

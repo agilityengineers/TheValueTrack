@@ -89,11 +89,18 @@ Create the other accounts from **Settings → Users**.
 The first time the admin starts on an empty database it loads, once:
 
 - the 42 imported blog posts and their 10 topics (`payload/seed-data/blog.json`);
-- the three speaking engagements named in the deck;
+- the thirteen starting speaking engagements (`lib/speaking.ts`): the three named in the deck, a
+  podcast episode, the Morehouse Innovation & Entrepreneurship Center, and the eight other
+  organizations whose logos were on the previous site's speaking page;
 - the two client quotes from the previous home page, **hidden** until someone ticks "Show on website";
 - the ten self-assessment statements and three score bands from the deck.
 
 What has been loaded is remembered, so content deleted later in the admin never comes back.
+
+A database loaded by the first version of the site, which had three engagements and one logo, is
+brought up to date once, the next time the site starts: those three gain their websites, logos and
+clip, and the other ten are added. Nothing an editor has entered is changed, and an engagement
+deleted since is not brought back.
 
 ### Replit
 
@@ -115,7 +122,7 @@ Everything David's team changes day to day lives at `/admin`.
 |---|---|
 | **Blog → Blog posts** | Posts with drafts, scheduling (a future publish date), featured flag, topics, featured image, excerpt and search-engine fields. Publishing or editing refreshes the site at once. |
 | **Blog → Topics** | The topic list used by the blog's filter. |
-| **Content → Speaking engagements** | Organization, title, type, date, clip link, photo and logo; "Featured" and "Show on website" switches. |
+| **Content → Speaking engagements** | Organization, talk title (optional), the organization's website, type, date, clip link, photo and logo; "Featured" and "Show on website" switches. |
 | **Content → Client quotes** | Quotes for the home page, each hidden until "Show on website" is ticked. |
 | **Content → Self-assessment** | The statements and the score bands. |
 | **Content → Media** | Uploaded images (alt text required). |
@@ -233,6 +240,7 @@ site:
 | `CtaBand` / `ConversationBand` | The one solid band per page. `ConversationBand` is the standard closing call to action: the complimentary 30-minute conversation. |
 | `FaqList` | Expandable questions built on `<details>`; data in `lib/faq.ts`. |
 | `SpeakingEngagements`, `SpeakingCatalog`, `EngagementCard` | Featured engagements and the filterable catalog, read from the admin. |
+| `ClipPlayer` | The play button on a card with a video shipped with the site, and the window the clip plays in. |
 | `PostCard`, `PostBody` | A post on the blog page, and the text of a post (typography under `.post-body` in `globals.css`). |
 | `LegalPage` | Layout of the Privacy Policy and Terms of Use. |
 | `ArrowLink`, `Chips`, `SectionHeading`, `StrengthsCard` | Small shared pieces. |
@@ -241,8 +249,24 @@ Each page uses one primary call to action (the conversation), a soft-blue hero, 
 and soft-tint sections, and a single solid band at the end.
 
 **Speaking engagements** follow David's rule so every card looks complete whatever media exists:
-a photo from the event, else the organization's logo, else his headshot; a clip is linked from the
-card when there is one. An engagement shows when "Show on website" is ticked in the admin.
+a photo from the event, else the organization's logo, else his default speaking headshot. An
+engagement shows when "Show on website" is ticked in the admin.
+
+- **Links back.** When an engagement has a website, the organization's name and its picture on the
+  card link to it, in a new tab.
+- **Clips.** A link to a clip hosted elsewhere ("Link to a video or audio clip") shows as "Watch or
+  listen". The National Salon Suites Conference clip ships with the site (`public/video/`), so it
+  plays on the page instead: a play button on the card opens it in a window. That file is an
+  upright video inside a wide frame with black bars; the player shows only the picture
+  (`bundledClips` in `lib/speaking.ts`) and the file is untouched. The admin's upload accepts
+  images and PDFs, not video, so a new clip is added as a link.
+- **Talk titles are optional.** The deck gives a title for three engagements and the podcast
+  episode has its own; the other organizations show their name and logo until David adds a title.
+- **Featured.** Up to three featured engagements sit in the top row; the catalog beneath lists all
+  the others, so no card appears twice.
+- **Logos shipped with the site** (`public/images/speaking/*-logo.jpg`) are each placed, unaltered,
+  on a white canvas in the card's shape at a similar visual weight, so a square badge and a long
+  wordmark read evenly in a row. A logo uploaded in the admin is shown as uploaded.
 
 The **speaking inquiry form** is `ContactForm` in `mode="speaking"`: same endpoint, topic fixed to
 "Speaking", with an event date and a format in place of the topic picker.
@@ -334,8 +358,16 @@ breaks when it is switched off.
 - Six editorial photographs from the deck, enlarged from 764px-wide copies. They are soft on
   high-density screens. **Replace with the full-size originals** once David sends them and confirms
   they may be published. `lib/site.ts` lists where each is used so no photo repeats within a page.
-- `david-shavzin-headshot.jpg`, `david-shavzin-speaking.jpg` — David's own photographs, from the
-  deck.
+- `david-shavzin-headshot.jpg` — David's portrait, from the deck (About page, post bylines).
+- `david-shavzin-speaking.jpg` — David at the Morehouse podium, his full-size original (Speaking &
+  Media hero). `david-shavzin-speaking-headshot.jpg` — his default speaking headshot, full size:
+  the picture on any engagement card with no photo or logo.
+- `public/images/speaking/` — the organizations' logos, the Morehouse and National Salon Suites
+  card pictures (crops of David's photo and of a frame of the clip), and the podcast episode's
+  artwork as supplied. The nine logos from the previous site are that site's files; the Exit
+  Planning Exchange logo is the national one (no chapter name) from exitplanningexchange.com, and
+  the ATL Airport Chamber's is from airportchamber.com.
+- `public/video/nssc-clip.mp4` — the National Salon Suites Conference clip, as supplied.
 - `public/wp-content/uploads/` — the blog's 37 featured images, resized to at most 1600px wide
   (20.5 MB down to 5.5 MB) at their original addresses. Four large PNG photographs became JPEGs.
 - Images uploaded in the admin go to the configured storage (see `S3_BUCKET`).
@@ -356,8 +388,11 @@ David's decisions:
   attorney's review (governing law is set to Georgia). The policy's description of ConvertBox
   should be checked against ConvertBox's own documentation, and the attorney should say whether
   visitors need to be asked before it loads.
-- **Page copy, his bio and the three speaking engagements** follow the deck, which marks them
-  "proposed". The engagements carry no dates or clips yet.
+- **Page copy, his bio and the three featured speaking engagements** follow the deck, which marks
+  them "proposed".
+- **Speaking engagements:** talk titles and dates for the organizations that have only a name and
+  logo; and whether "Atlanta Airport Chamber" (the deck's wording) should read "The ATL Airport
+  Chamber", as the organization's own site and logo do.
 - **Client quotes** are loaded but hidden until he approves each one in the admin.
 - **Self-assessment:** his final fifteen statements, and confirmation of the score bands.
 - **Blog topics:** whether to move from the ten existing categories to the deck's seven.
