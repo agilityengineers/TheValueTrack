@@ -27,7 +27,16 @@ export async function runStartup(payload: Payload) {
   try {
     await client.query('select pg_advisory_lock($1)', [STARTUP_LOCK]);
 
-    if (process.env.NODE_ENV === 'production') await migrate(payload, client);
+    // On Replit, the Publish flow manages production schema migrations by
+    // diffing development against production. Running Payload's own DDL
+    // migrations during `next build` / startup collides with that step.
+    const replitManagesSchema =
+      Boolean(process.env.REPL_ID || process.env.REPLIT_DEPLOYMENT) &&
+      process.env.REPLIT_DATABASE_MIGRATIONS !== 'app';
+
+    if (process.env.NODE_ENV === 'production' && !replitManagesSchema) {
+      await migrate(payload, client);
+    }
 
     try {
       await seedIfNeeded(payload);
