@@ -4,11 +4,10 @@ import ContactForm from '@/components/ContactForm';
 import InfoCards from '@/components/InfoCards';
 import PageHero from '@/components/PageHero';
 import SpeakingEngagements from '@/components/SpeakingEngagements';
-import { DownloadIcon } from '@/components/icons';
 import { SPEAKING_FORMATS } from '@/lib/contact';
 import { images } from '@/lib/site';
 import { speakingTopics } from '@/lib/speaking';
-import { eyebrow, h2, textLink } from '@/lib/styles';
+import { eyebrow, h2 } from '@/lib/styles';
 
 export const metadata: Metadata = {
   title: { absolute: 'David Shavzin | Speaking & Media' },
@@ -57,19 +56,8 @@ export default function SpeakingPage() {
               items={[...SPEAKING_FORMATS]}
               className="[&>li]:bg-white [&>li]:ring-1 [&>li]:ring-line"
             />
-            {/* Downloads for event organizers (deck slide 40). The headshot is David's
-                default speaking headshot, full size.
-                TODO: add the speaker biography and one-sheet once David supplies them. */}
-            <p className="mt-8">
-              <a
-                href={images.davidSpeakingHeadshot.src}
-                download="david-shavzin-headshot.jpg"
-                className={`${textLink} !inline-flex items-center gap-2`}
-              >
-                <DownloadIcon />
-                Download David’s headshot
-              </a>
-            </p>
+            {/* TODO: add the speaker biography, one-sheet and headshot downloads here
+                once David supplies the files (deck slide 40). */}
           </div>
           <div
             data-reveal

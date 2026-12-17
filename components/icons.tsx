@@ -88,14 +88,6 @@ export function ExternalLinkIcon({ size = 13, ...props }: IconProps) {
   );
 }
 
-export function DownloadIcon({ size = 15, ...props }: IconProps) {
-  return (
-    <svg {...line(size, 2.2, props)}>
-      <path d="M12 4v11M7 11l5 5 5-5M5 20h14" />
-    </svg>
-  );
-}
-
 export function PlayIcon({ size = 24, ...props }: IconProps) {
   return (
     <svg {...svgProps(size, props)} fill="currentColor">

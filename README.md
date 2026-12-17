@@ -268,9 +268,6 @@ engagement shows when "Show on website" is ticked in the admin.
   on a white canvas in the card's shape at a similar visual weight, so a square badge and a long
   wordmark read evenly in a row. A logo uploaded in the admin is shown as uploaded.
 
-The speaking page's "Planning an event?" block offers David's headshot as a download (deck slide
-40). The speaker biography and one-sheet go beside it when David supplies them.
-
 The **speaking inquiry form** is `ContactForm` in `mode="speaking"`: same endpoint, topic fixed to
 "Speaking", with an event date and a format in place of the topic picker.
 
@@ -364,7 +361,7 @@ breaks when it is switched off.
 - `david-shavzin-headshot.jpg` — David's portrait, from the deck (About page, post bylines).
 - `david-shavzin-speaking.jpg` — David at the Morehouse podium, his full-size original (Speaking &
   Media hero). `david-shavzin-speaking-headshot.jpg` — his default speaking headshot, full size:
-  the picture on any engagement card with no photo or logo, and the headshot download.
+  the picture on any engagement card with no photo or logo.
 - `public/images/speaking/` — the organizations' logos, the Morehouse and National Salon Suites
   card pictures (crops of David's photo and of a frame of the clip), and the podcast episode's
   artwork as supplied. The nine logos from the previous site are that site's files; the Exit
@@ -394,9 +391,8 @@ David's decisions:
 - **Page copy, his bio and the three featured speaking engagements** follow the deck, which marks
   them "proposed".
 - **Speaking engagements:** talk titles and dates for the organizations that have only a name and
-  logo; whether "Atlanta Airport Chamber" (the deck's wording) should read "The ATL Airport
-  Chamber", as the organization's own site and logo do; and whether the headshot offered for
-  download is the one he wants organizers to use.
+  logo; and whether "Atlanta Airport Chamber" (the deck's wording) should read "The ATL Airport
+  Chamber", as the organization's own site and logo do.
 - **Client quotes** are loaded but hidden until he approves each one in the admin.
 - **Self-assessment:** his final fifteen statements, and confirmation of the score bands.
 - **Blog topics:** whether to move from the ten existing categories to the deck's seven.
