@@ -1,23 +1,41 @@
 // Centralized site config: self-hosted images, page addresses, external links
 // and contact details. Swap any of these here in one place.
 
+import advisoryTeamImage from '@/public/images/advisory-team-meeting.jpg';
+import davidHeadshotImage from '@/public/images/david-shavzin-headshot.jpg';
+import davidSpeakingImage from '@/public/images/david-shavzin-speaking.jpg';
 import heroImage from '@/public/images/hero-owners-warehouse.jpg';
-import teamImage from '@/public/images/leadership-team-manufacturing.jpg';
-import reviewImage from '@/public/images/owner-advisor-review.jpg';
-import logoImage from '@/public/images/logo.png';
+import leadershipTeamImage from '@/public/images/leadership-team-manufacturing.jpg';
 import logoWhiteImage from '@/public/images/logo-white.png';
+import logoImage from '@/public/images/logo.png';
+import ownerAdvisorReviewImage from '@/public/images/owner-advisor-review.jpg';
+import ownerReflectingImage from '@/public/images/owner-reflecting.jpg';
+import ownersInConversationImage from '@/public/images/owners-in-conversation.jpg';
 
 // All images are hosted with the site (nothing loads from the WordPress site).
-// The three photographs are the editorial images from David's refresh deck,
+// The six editorial photographs are the images from David's refresh deck,
 // enlarged from 764px-wide copies — replace them with the full-size originals
-// when they arrive.
+// when they arrive. The headshot and the speaking photo are David's own.
+//
+// Where each one is used, so no photo repeats within a page:
+//   hero                  Home hero
+//   advisoryTeam          Home philosophy · About advisory team
+//   ownersInConversation  Home self-assessment · Business Exit owner readiness
+//   leadershipTeam        Value Growth hero
+//   ownerReflecting       Business Exit hero
+//   ownerAdvisorReview    Business Valuation hero
 export const images = {
   logo: logoImage,
   // White version of the same logo for the navy footer.
   logoWhite: logoWhiteImage,
   hero: heroImage,
-  philosophy: teamImage,
-  assessment: reviewImage,
+  advisoryTeam: advisoryTeamImage,
+  ownersInConversation: ownersInConversationImage,
+  leadershipTeam: leadershipTeamImage,
+  ownerReflecting: ownerReflectingImage,
+  ownerAdvisorReview: ownerAdvisorReviewImage,
+  davidHeadshot: davidHeadshotImage,
+  davidSpeaking: davidSpeakingImage,
 } as const;
 
 // Page addresses match the current site exactly (trailing slash included).

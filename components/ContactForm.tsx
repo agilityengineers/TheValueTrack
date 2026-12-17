@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   CONTACT_TOPICS,
   EMPTY_CONTACT,
+  SPEAKING_FORMATS,
   validateContact,
   type ContactErrors,
   type ContactFields,
@@ -19,8 +20,13 @@ const OPTIONAL = <span className="font-normal text-muted">(optional)</span>;
 
 type FieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
-export default function ContactForm() {
-  const [form, setForm] = useState<ContactFields>(EMPTY_CONTACT);
+// `mode="speaking"` turns this into the speaking inquiry form: the topic is
+// fixed to "Speaking" and the topic picker gives way to an event date and a
+// format.
+export default function ContactForm({ mode = 'general' }: { mode?: 'general' | 'speaking' }) {
+  const speaking = mode === 'speaking';
+  const emptyForm: ContactFields = speaking ? { ...EMPTY_CONTACT, topic: 'Speaking' } : EMPTY_CONTACT;
+  const [form, setForm] = useState<ContactFields>(emptyForm);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -51,7 +57,7 @@ export default function ContactForm() {
       });
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       setSent(true);
-      setForm(EMPTY_CONTACT);
+      setForm(emptyForm);
       setErrors({});
     } catch {
       setSubmitError(
@@ -104,7 +110,7 @@ export default function ContactForm() {
         </div>
         <div>
           <label htmlFor="contact-company" className={LABEL_CLASS}>
-            Company {OPTIONAL}
+            {speaking ? 'Organization' : 'Company'} {OPTIONAL}
           </label>
           <input
             id="contact-company"
@@ -149,34 +155,72 @@ export default function ContactForm() {
             className={INPUT_CLASS}
           />
         </div>
-        <div className="sm:col-span-2">
-          <label htmlFor="contact-topic" className={LABEL_CLASS}>
-            What would you like to discuss?
-          </label>
-          <select
-            id="contact-topic"
-            name="topic"
-            required
-            value={form.topic}
-            onChange={setField('topic')}
-            aria-invalid={Boolean(errors.topic)}
-            aria-describedby={describe('topic')}
-            className={`${INPUT_CLASS} ${form.topic ? '' : 'text-[#7b8597]'}`}
-          >
-            <option value="" disabled>
-              Choose a topic
-            </option>
-            {CONTACT_TOPICS.map((topic) => (
-              <option key={topic} value={topic} className="text-ink">
-                {topic}
+        {speaking ? (
+          <>
+            <div>
+              <label htmlFor="contact-event-date" className={LABEL_CLASS}>
+                Event date {OPTIONAL}
+              </label>
+              <input
+                id="contact-event-date"
+                name="eventDate"
+                type="text"
+                placeholder="For example, March 2027"
+                value={form.eventDate}
+                onChange={setField('eventDate')}
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-format" className={LABEL_CLASS}>
+                Format {OPTIONAL}
+              </label>
+              <select
+                id="contact-format"
+                name="format"
+                value={form.format}
+                onChange={setField('format')}
+                className={`${INPUT_CLASS} ${form.format ? '' : 'text-[#7b8597]'}`}
+              >
+                <option value="">Choose a format</option>
+                {SPEAKING_FORMATS.map((format) => (
+                  <option key={format} value={format} className="text-ink">
+                    {format}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        ) : (
+          <div className="sm:col-span-2">
+            <label htmlFor="contact-topic" className={LABEL_CLASS}>
+              What would you like to discuss?
+            </label>
+            <select
+              id="contact-topic"
+              name="topic"
+              required
+              value={form.topic}
+              onChange={setField('topic')}
+              aria-invalid={Boolean(errors.topic)}
+              aria-describedby={describe('topic')}
+              className={`${INPUT_CLASS} ${form.topic ? '' : 'text-[#7b8597]'}`}
+            >
+              <option value="" disabled>
+                Choose a topic
               </option>
-            ))}
-          </select>
-          {fieldError('topic')}
-        </div>
+              {CONTACT_TOPICS.map((topic) => (
+                <option key={topic} value={topic} className="text-ink">
+                  {topic}
+                </option>
+              ))}
+            </select>
+            {fieldError('topic')}
+          </div>
+        )}
         <div className="sm:col-span-2">
           <label htmlFor="contact-message" className={LABEL_CLASS}>
-            Message {OPTIONAL}
+            {speaking ? 'About your event' : 'Message'} {OPTIONAL}
           </label>
           <textarea
             id="contact-message"
@@ -186,9 +230,11 @@ export default function ContactForm() {
             onChange={setField('message')}
             className={`${INPUT_CLASS} resize-y`}
           />
-          <p className="mt-1.5 text-[12.5px] leading-[1.5] text-muted">
-            Please do not include confidential financial information.
-          </p>
+          {!speaking && (
+            <p className="mt-1.5 text-[12.5px] leading-[1.5] text-muted">
+              Please do not include confidential financial information.
+            </p>
+          )}
         </div>
         {submitError && (
           <div role="alert" className="text-[12.5px] text-error sm:col-span-2">
@@ -200,7 +246,7 @@ export default function ContactForm() {
           disabled={sending}
           className="mt-1 w-full cursor-pointer rounded-sm border-0 bg-brand p-[17px] font-display text-sm font-semibold uppercase tracking-[0.12em] text-white transition-colors duration-[250ms] hover:bg-brand-dark disabled:cursor-default disabled:opacity-60 sm:col-span-2"
         >
-          {sending ? 'Sending…' : 'Send Message'}
+          {sending ? 'Sending…' : speaking ? 'Send Inquiry' : 'Send Message'}
         </button>
       </form>
     </>

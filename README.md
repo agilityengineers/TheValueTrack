@@ -16,15 +16,16 @@ palette, the header, what the home page says, and how many pages sit behind it.
 | Phase | Scope | Status |
 |---|---|---|
 | 1. Foundations | Brand colors, self-hosted logo and images, page addresses, staging hidden from search | Done, except the admin install |
-| 2. Home page, header, footer | Two-pathway hero and the new section content | Done — awaiting David's first review |
-| 3. Service pages | Value Growth, Business Exit & M&A, Valuation, About | Holding pages only |
+| 2. Home page, header, footer | Two-pathway hero and the new section content | Done — awaiting David's review |
+| 3. Service pages | Value Growth, Business Exit & M&A, Valuation, About | Done — awaiting David's review |
 | 4. Blog | Import 42 posts at their existing addresses; editor | Holding page only |
-| 5. Speaking & Media, FAQ, Contact | Catalog, 15 FAQs, booking | Contact done; the others are holding pages |
+| 5. Speaking & Media, FAQ, Contact | Catalog, 15 FAQs, booking | Done; engagements hidden until David verifies his list |
 | 6. Assessment, forms, leads | Self-scoring assessment, lead pipeline | Holding page only |
-| 7. Launch preparation | Redirects, sitemap, structured data, analytics | Not started |
+| 7. Launch preparation | Redirects, sitemap, structured data, analytics | Not started (FAQ structured data is in) |
 
 Still to do in Phase 1: install the admin (Payload CMS is the recommendation). That needs the
 hosting decisions first — a Postgres database, storage for uploaded images, and an email sender.
+The blog and the self-assessment wait on it, because both store content or leads.
 
 ## Run & Deploy
 
@@ -55,22 +56,27 @@ npm run build && npm run start   # production
 Every address matches the current WordPress site exactly, trailing slash included
 (`trailingSlash: true` in `next.config.mjs`), so nothing moves at launch.
 
-| Page | Address | State |
-|---|---|---|
-| Home | `/` | Built |
-| Value Growth | `/value-building/` | Holding page |
-| Business Exit & M&A | `/sell-your-business/` | Holding page |
-| Business Valuation | `/business-valuation/` | Holding page |
-| About | `/about-us/` | Holding page |
-| Speaking & Media | `/speaking/` | Holding page |
-| FAQ | `/sell-business-faq/` | Holding page |
-| Blog | `/blog/` | Holding page |
-| Contact | `/contact-us/` | Built |
-| Self-assessment (new) | `/assessment/` | Holding page |
-| Client-quotes design preview | `/preview/client-quotes/` | Review only, never indexed |
+| Page | Address | State | Deck slides |
+|---|---|---|---|
+| Home | `/` | Built | 7–12 |
+| Value Growth | `/value-building/` | Built | 14–17 |
+| Business Exit & M&A | `/sell-your-business/` | Built (`#options`, `#approached`) | 19–24 |
+| Business Valuation | `/business-valuation/` | Built | 26–29 |
+| About | `/about-us/` | Built (`#advisory-team`) | 31–34 |
+| Speaking & Media | `/speaking/` | Built (`#inquire`); engagements hidden | 36–40 |
+| FAQ | `/sell-business-faq/` | Built | 42–43 |
+| Blog | `/blog/` | Holding page | 45–47 |
+| Contact | `/contact-us/` | Built | 51–52 |
+| Self-assessment (new) | `/assessment/` | Holding page | 54 |
+| Client-quotes design preview | `/preview/client-quotes/` | Review only, never indexed | 11 |
+| Speaking engagements design preview | `/preview/speaking/` | Review only, never indexed | 38–39 |
 
-Holding pages (`components/PlaceholderPage.tsx`) carry each page's headline and introduction from
-the deck and keep the navigation working during review. None is meant to be published.
+The two holding pages (`components/PlaceholderPage.tsx`) carry each page's headline and
+introduction from the deck and keep the navigation working during review. Neither is meant to be
+published.
+
+Page copy is the deck's own wording, checked sentence by sentence against the deck. The deck
+marks all of it "proposed, not approved", so treat it as a draft until David signs off.
 
 Blog posts live at the top level of the address on the current site
 (`/your-company-is-losing-value/`), not under `/blog/`. The blog phase must keep that.
@@ -96,6 +102,34 @@ Top to bottom (`app/page.tsx`), with the deck slide each follows:
    form: name, company (optional), email, phone (optional), topic, message (optional).
 
 `Header.tsx` and `Footer.tsx` are in the root layout and shared by every page.
+
+## Inner pages and shared blocks
+
+Each inner page is a short list of shared blocks, which is what keeps twelve pages looking like
+one site:
+
+| Block | What it is |
+|---|---|
+| `PageHero` | Opening of every inner page: section name, headline, paragraph, optional button, and a photo (with caption pills) or a panel. Light, not solid. |
+| `InfoCards` | A headline and a row of plain cards — a title and a sentence or two each. No icons. |
+| `ProcessSection` / `ProcessTrack` | The reusable **track graphic**: numbered stations along a line, across on a wide screen and down the page on a phone. Used once per page: Value Growth (Assess → Track), Business Exit (Prepare → Close), Valuation (three-step value conversation). |
+| `SplitSection` | Text beside a photo or a panel. |
+| `LensPanel` | Navy panel of three term-and-detail pairs ("Before you respond"). |
+| `CtaBand` / `ConversationBand` | The one solid band per page. `ConversationBand` is the standard closing call to action: the complimentary 30-minute conversation. |
+| `FaqList` | Expandable questions built on `<details>`; data in `lib/faq.ts`. |
+| `SpeakingEngagements`, `SpeakingCatalog`, `EngagementCard` | Featured engagements and the filterable catalog; data in `lib/speaking.ts`. |
+| `ArrowLink`, `Chips`, `SectionHeading`, `StrengthsCard` | Small shared pieces. |
+
+Each page uses one primary call to action (the conversation), a soft-blue hero, alternating white
+and soft-tint sections, and a single solid band at the end.
+
+**Speaking engagements** follow David's rule so every card looks complete whatever media exists:
+a photo from the event, else the organization's logo, else his headshot; a clip is linked from the
+card when there is one. An engagement shows only when `approved: true` in `lib/speaking.ts`. The
+three entries there now are the deck's unverified candidates, so the live page shows none.
+
+The **speaking inquiry form** is `ContactForm` in `mode="speaking"`: same endpoint, topic fixed to
+"Speaking", with an event date and a format in place of the topic picker.
 
 ## Design tokens
 
@@ -149,15 +183,20 @@ breaks when it is switched off.
 - `logo.png`, `logo-white.png` — the logo supplied in the deck ("The Value Track Advisory
   Partners"), and a white version for the navy footer. **David has not yet confirmed which logo is
   official**, and a vector original would be better than this 474px copy.
-- `hero-owners-warehouse.jpg`, `leadership-team-manufacturing.jpg`, `owner-advisor-review.jpg` —
-  editorial images from the deck, enlarged from 764px-wide copies. They are soft on high-density
-  screens. **Replace with the full-size originals** once David sends them and confirms they may be
-  published.
+- Six editorial photographs from the deck, enlarged from 764px-wide copies. They are soft on
+  high-density screens. **Replace with the full-size originals** once David sends them and confirms
+  they may be published. `lib/site.ts` lists where each is used so no photo repeats within a page.
+- `david-shavzin-headshot.jpg`, `david-shavzin-speaking.jpg` — David's own photographs, from the
+  deck. Publication rights still to be confirmed.
 
 ## Wiring left for production
 
-- **Contact form delivery.** `app/api/contact/route.ts` validates and logs each submission; it
-  does not email or store anything yet. See the `TODO` there.
+- **Form delivery.** `app/api/contact/route.ts` validates and logs each submission from the
+  contact form and the speaking inquiry form; it does not email or store anything yet. See the
+  `TODO` there.
+- **Speaking engagements and downloads.** David's verified list goes in `lib/speaking.ts`; the
+  speaker biography, one-sheet and headshot downloads are not on the page until he supplies them.
+- **David's bio** on the About page uses the deck's wording, which he is still confirming.
 - **Newsletter, Privacy and Terms** links are left out of the footer until David supplies the
   newsletter destination and the policy pages.
 - **Client quotes** need David's approval (`lib/testimonials.ts`).

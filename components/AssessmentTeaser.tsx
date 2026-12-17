@@ -23,8 +23,8 @@ export default function AssessmentTeaser() {
         <div data-reveal>
           <div className="relative aspect-[3/2] overflow-hidden rounded">
             <Image
-              src={images.assessment}
-              alt="A business owner and an advisor reviewing a document together"
+              src={images.ownersInConversation}
+              alt="Two business owners talking through their plans"
               fill
               placeholder="blur"
               sizes="(min-width: 981px) 560px, 100vw"

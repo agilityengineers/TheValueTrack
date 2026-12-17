@@ -18,6 +18,8 @@ export async function POST(request: Request) {
     phone: text(raw.phone),
     topic: text(raw.topic),
     message: text(raw.message),
+    eventDate: text(raw.eventDate),
+    format: text(raw.format),
   };
 
   const errors = validateContact(submission);

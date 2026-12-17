@@ -1,6 +1,7 @@
 // Shared between the contact form and its API route so both validate the
 // same way (deck slide 52: name, company, email, optional phone, a topic,
-// and a message).
+// and a message). The speaking inquiry form on /speaking/ uses the same
+// fields with the topic fixed to "Speaking", plus an event date and a format.
 
 export const CONTACT_TOPICS = [
   'Value growth',
@@ -13,6 +14,16 @@ export const CONTACT_TOPICS = [
 
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
+// Formats offered on the speaking inquiry form (deck slide 37 notes).
+export const SPEAKING_FORMATS = [
+  'Keynote',
+  'Workshop',
+  'Panel',
+  'Podcast',
+  'Interview',
+  'Facilitated discussion',
+] as const;
+
 export type ContactFields = {
   name: string;
   company: string;
@@ -20,6 +31,9 @@ export type ContactFields = {
   phone: string;
   topic: string;
   message: string;
+  // Speaking inquiries only.
+  eventDate: string;
+  format: string;
 };
 
 export type ContactErrors = Partial<Record<keyof ContactFields, string>>;
@@ -31,6 +45,8 @@ export const EMPTY_CONTACT: ContactFields = {
   phone: '',
   topic: '',
   message: '',
+  eventDate: '',
+  format: '',
 };
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;

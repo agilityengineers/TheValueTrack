@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { routes } from '@/lib/site';
-import { btnPrimary, textLink, textLinkArrow } from '@/lib/styles';
+import { btnPrimary } from '@/lib/styles';
+import ArrowLink from './ArrowLink';
 import PageHero from './PageHero';
 
 // Holding page for an address whose full content comes in a later build phase.
@@ -28,19 +29,14 @@ export default function PlaceholderPage({
               This page is being built
             </h2>
             <p className="mb-8 text-[17px] leading-[1.75]">
-              The full page follows once the home page is approved. In the meantime, the best next
-              step is a complimentary 30-minute conversation.
+              It arrives in a later phase of the refresh. In the meantime, the best next step is a
+              complimentary 30-minute conversation.
             </p>
             <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
               <Link href={routes.contact} className={btnPrimary}>
                 Schedule a Conversation
               </Link>
-              <Link href={routes.home} className={textLink}>
-                Back to home{' '}
-                <span aria-hidden className={textLinkArrow}>
-                  →
-                </span>
-              </Link>
+              <ArrowLink href={routes.home}>Back to home</ArrowLink>
             </div>
           </div>
         </div>

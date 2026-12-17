@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
-import PlaceholderPage from '@/components/PlaceholderPage';
+import ConversationBand from '@/components/ConversationBand';
+import FaqList from '@/components/FaqList';
+import PageHero from '@/components/PageHero';
+import { faqGroups } from '@/lib/faq';
 
 export const metadata: Metadata = {
   title: 'Business Exit Planning FAQ',
@@ -7,13 +10,37 @@ export const metadata: Metadata = {
   alternates: { canonical: '/sell-business-faq/' },
 };
 
-// Holding page — headline and introduction from deck slides 42–43. The full page is a later phase.
+// Structured data for search engines, built from the same questions the page shows.
+const faqStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqGroups.flatMap((group) =>
+    group.items.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  ),
+};
+
+// FAQ — deck slides 42–43.
 export default function FaqPage() {
   return (
-    <PlaceholderPage
-      eyebrow="FAQ"
-      title="Frequently asked questions"
-      intro="Answers on building value, planning your exit and selling your business."
-    />
+    <>
+      <script
+        type="application/ld+json"
+        // The content is our own static data, serialized; "<" is escaped so it cannot close the tag.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqStructuredData).replace(/</g, '\\u003c'),
+        }}
+      />
+      <PageHero
+        eyebrow="FAQ"
+        title="Frequently asked questions"
+        intro="Answers on building value, planning your exit and selling your business."
+      />
+      <FaqList groups={faqGroups} />
+      <ConversationBand />
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { images, routes } from '@/lib/site';
-import { eyebrow, eyebrowOnDark, h2, textLink, textLinkArrow } from '@/lib/styles';
+import { eyebrow, eyebrowOnDark, h2 } from '@/lib/styles';
+import ArrowLink from './ArrowLink';
 
 // Deck slide 8. Same text-and-photo layout as the original mission section;
 // the Buyer's Lens panel takes the place of the years badge.
@@ -24,19 +24,14 @@ export default function Philosophy() {
             We help you think like a buyer long before you need one. Build a stronger business today
             and create more options for tomorrow.
           </p>
-          <Link href={routes.valueGrowth} className={textLink}>
-            Explore our approach{' '}
-            <span aria-hidden className={textLinkArrow}>
-              →
-            </span>
-          </Link>
+          <ArrowLink href={routes.valueGrowth}>Explore our approach</ArrowLink>
         </div>
 
         <div data-reveal className="pb-2">
           <div className="relative aspect-[3/2] overflow-hidden rounded">
             <Image
-              src={images.philosophy}
-              alt="A leadership team standing together on a manufacturing floor"
+              src={images.advisoryTeam}
+              alt="Business owners and advisors in discussion around a table"
               fill
               placeholder="blur"
               sizes="(min-width: 981px) 560px, 100vw"
