@@ -1,234 +1,374 @@
-# Handoff: The Value Track — Marketing Site
+# The Value Track — Website
 
-## Overview
-A production-quality, fully responsive single-page marketing website for **The Value Track**
-— a firm that helps business owners build the value of their company and sell it the right way
-(value building, exit planning, business valuation, business sales). The design mirrors the
-visual language and section rhythm of the TemplateMonster "Mortgates / Financial Services"
-template (demo ID 67116), adapted to Value Track's real brand and content.
+The website for **The Value Track**, a value growth and exit advisory firm for privately held
+business owners. This repository is the 2027 refresh, which follows David Shavzin's feedback deck
+("The Value Track Website Refresh 2027", Draft 5).
 
-## Run & Deploy (Replit)
+**Stack:** Next.js 16 (App Router) + TypeScript + Tailwind CSS for the public site, and
+[Payload CMS](https://payloadcms.com) 3 for the admin, running inside the same Next.js app on a
+PostgreSQL database. One component per section under `components/`, design tokens in
+`tailwind.config.ts`, fonts self-hosted via `next/font`, images self-hosted under `public/`.
 
-This repo contains the production implementation of the design below: **Next.js (App Router) +
-TypeScript + Tailwind CSS**, one component per section under `components/`, design tokens in
-`tailwind.config.ts`, fonts self-hosted via `next/font`.
+## Refresh status
 
-**Run locally** (Node 18.18+):
+The refresh keeps the original site's layout, fonts, spacing and section rhythm. It changes the
+palette, the header, what the home page says, and how many pages sit behind it.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1. Foundations | Brand colors, self-hosted logo and images, page addresses, admin, staging hidden from search | Done |
+| 2. Home page, header, footer | Two-pathway hero and the new section content | Done — awaiting David's review |
+| 3. Service pages | Value Growth, Business Exit & M&A, Valuation, About | Done — awaiting David's review |
+| 4. Blog | 42 posts imported at their existing addresses; editor; topics, search, RSS | Done |
+| 5. Speaking & Media, FAQ, Contact | Catalog, 15 FAQs, booking | Done; engagements are edited in the admin |
+| 6. Assessment, forms, leads | Self-scoring assessment, stored leads, pipeline board, notification email | Done |
+| 7. Launch preparation | Redirects, sitemap and structured data are in. Production database, image storage, email sender and analytics are hosting decisions still to make | In progress |
+
+See [Before launch](#before-launch) for what is still open.
+
+## Run & Deploy
+
+**Requirements:** Node **24.22.3 or newer** (or 22.23.5+ on the Node 22 line — Payload's
+requirement) and, for the admin, a PostgreSQL database.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000 — binds 0.0.0.0, honors $PORT
+cp .env.example .env    # then fill in DATABASE_URL and PAYLOAD_SECRET
+npm run dev             # http://localhost:3000 — binds 0.0.0.0, honors $PORT
 npm run build && npm run start   # production
 ```
 
-**Run on Replit:** import this repo (Create Repl → Import from GitHub) and press **Run**.
-`.replit` + `replit.nix` pin Node 20, install dependencies, and start the dev server bound to
-`0.0.0.0:$PORT` so the webview picks it up automatically.
+The public site also runs **without a database**: leave `DATABASE_URL` unset and every page
+works on its built-in content (the imported blog included), the admin is unavailable, and form
+submissions are written to the server log. That is the safety net — if the database is ever
+unreachable, visitors still get the whole site.
 
-**Deploy on Replit:** open **Deployments → Autoscale** and deploy — the build
-(`npm install && npm run build`) and run (`npm run start`) commands are preconfigured in
-`.replit`, and the server binds the `PORT` Replit injects.
+### Environment variables
 
-**Wiring left for production:**
-- `app/api/contact/route.ts` — the contact form POSTs here; it validates, logs, and returns
-  success. See the marked `TODO` to connect an email/form service (Resend, Formspree, HubSpot…).
-- `lib/site.ts` — all image URLs (Unsplash placeholders + hotlinked logo), external links, and
-  phone number centralized for easy swapping.
-- Quote band is a placeholder for real client testimonials (`components/Quote.tsx`).
+`.env.example` lists them all with comments. Set the same names in the host's secrets for
+production; never commit real values.
 
-## Speaking & Media page (`/speaking`)
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string. Required for the admin. Use a separate, empty database for production. |
+| `PAYLOAD_SECRET` | Long random string that signs admin sessions (`openssl rand -hex 32`). Required for the admin. |
+| `NEXT_PUBLIC_SERVER_URL` | The site's own address; used for the "open in admin" link in lead emails. |
+| `LEAD_NOTIFY_EMAIL` | Where each new message, speaking inquiry and self-assessment is emailed. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | Any SMTP provider. Until `SMTP_HOST` is set, emails are written to the server log, not sent. Leads are stored either way. |
+| `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | S3-compatible storage (AWS S3, Cloudflare R2, …) for images uploaded in the admin. Until `S3_BUCKET` is set, uploads go to a local `media/` folder, which most hosts erase on each deployment. |
+| `ALLOW_INDEXING` | Leave unset on staging and previews: every page sends `noindex` and `robots.txt` disallows all. Set to `true` on the live site at launch only. |
 
-A second page — David Shavzin's speaker landing page — built from the same tokens and section
-patterns as the home page. Route: `app/speaking/page.tsx`; sections live in
-`components/speaking/`; all copy-adjacent data (topics, featured media, logos and their links)
-is centralized in `lib/speaking.ts`.
+### The database
 
-Sections top → bottom: hero with the speaking headshot · at-a-glance strip · speaker bio +
-credentials · "Choose a Topic" (the five talks) · "Why attend?" mint band · Engagements & Media
-(video clip, photo, podcast episode, then the logo wall) · "Invite David to Speak" form.
+- **Development** (`npm run dev`): the database structure is kept in step with the code
+  automatically.
+- **Production** (`npm run build`, `npm run start`): the structure is created and updated from the
+  migration files in `payload/migrations/`, applied automatically when the site starts or builds.
+  Nothing to run by hand.
+- **After changing a collection or field** in `payload/`, record the change before deploying:
 
-- **Assets** are in `public/speaking/`. The headshot, MIEC photo, podcast graphic, and NSSC video
-  are the supplied files, byte-for-byte. `nssc-clip-poster.jpg` is a frame taken from the video.
-- **NSSC video** is a vertical clip delivered inside a 16:9 frame with black side bars.
-  `components/speaking/VideoClip.tsx` crops the bars with CSS (the file is untouched) and only
-  downloads the video when a visitor presses play.
-- **Logo wall** (`components/speaking/LogoWall.tsx`): logos are in `public/speaking/logos/` and
-  each links to the organization's own website (opens in a new tab). To add one, drop the file in
-  that folder and add an entry to `organizations` in `lib/speaking.ts` — sizing is automatic. XPX
-  uses the national logo (no chapter name). MIEC only publishes a white logo, so it sits on a
-  maroon plate (`plate` in the data).
-- **Copy** comes from the live site's speaking page; the podcast blurb comes from the episode page.
-- **Invite form** reuses `components/ContactForm.tsx` with `variant="speaking"` (adds an optional
-  Organization field) and posts to the same `app/api/contact/route.ts`, tagged `source: "speaking"`
-  — so the same email/form-service `TODO` covers both forms.
-- **Navigation:** the header gained a "Speaking" link; Services / Why Us / About point back to the
-  home page's sections when you're on `/speaking`. The home page's "Speaking & Workshops" card and
-  the footer's "Speaking & Media" link now go to this page instead of the old live-site URL.
+  ```bash
+  npm run payload migrate:create describe-the-change
+  npm run generate:types
+  ```
 
-## About the Design Files
-The files in this bundle are **design references created in HTML** — a prototype showing the
-intended look and behavior, **not** production code to ship as-is. `Value Track.dc.html` is a
-"Design Component" (an internal streaming-HTML prototype format) and `support.js` is only the
-runtime that lets it render in a browser — **do not port `support.js`**.
+  Commit the new files in `payload/migrations/` and the updated `payload-types.ts`.
+- Do not point production at a database that `npm run dev` has used: it is marked as a development
+  database and migrations are skipped for it (a warning says so in the log).
 
-The task is to **recreate this design in the target codebase's environment** using its
-established patterns and libraries. If no codebase exists yet, the recommended stack is
-**Next.js (App Router) + Tailwind CSS**, or plain semantic HTML/CSS/JS — a single marketing
-page needs no heavy framework. Everything below is written so a developer who wasn't in the
-original conversation can rebuild it from this README alone.
+Start-up work (migrations, then first-run content) runs under a database lock
+(`payload/startup.ts`), so several copies of the site starting together do it once, not once each.
 
-## Fidelity
-**High-fidelity (hifi).** Final colors, typography, spacing, copy, and interactions are all
-specified. Recreate the UI to match, using the target codebase's component conventions.
+### First sign-in
 
----
+Open `/admin`. On a new database it asks you to create the first user, who becomes the **owner**.
+Create the other accounts from **Settings → Users**.
 
-## Global Design Tokens
+### First-run content
+
+The first time the admin starts on an empty database it loads, once:
+
+- the 42 imported blog posts and their 10 topics (`payload/seed-data/blog.json`);
+- the three speaking engagements named in the deck;
+- the two client quotes from the previous home page, **hidden** until someone ticks "Show on website";
+- the ten self-assessment statements and three score bands from the deck.
+
+What has been loaded is remembered, so content deleted later in the admin never comes back.
+
+### Replit
+
+`.replit` requests Node 24, installs dependencies and starts the dev server on `0.0.0.0:$PORT`.
+For production open **Deployments → Autoscale**; the build (`npm install && npm run build`) and run
+(`npm run start`) commands are preconfigured. Add the environment variables above as deployment
+secrets, and confirm the deployment's Node version is 24.22.3 or newer (`node -v`). `replit.md`
+is the short guide Replit's Agent reads.
+
+This repository is one Next.js app installed with **npm**. In December 2026 it replaced a pnpm
+workspace scaffold on `main` (a Vite copy of the previous site under `artifacts/`, with a
+placeholder API server); that scaffold should not be re-applied.
+
+## The admin
+
+Everything David's team changes day to day lives at `/admin`.
+
+| Section | What it holds |
+|---|---|
+| **Blog → Blog posts** | Posts with drafts, scheduling (a future publish date), featured flag, topics, featured image, excerpt and search-engine fields. Publishing or editing refreshes the site at once. |
+| **Blog → Topics** | The topic list used by the blog's filter. |
+| **Content → Speaking engagements** | Organization, title, type, date, clip link, photo and logo; "Featured" and "Show on website" switches. |
+| **Content → Client quotes** | Quotes for the home page, each hidden until "Show on website" is ticked. |
+| **Content → Self-assessment** | The statements and the score bands. |
+| **Content → Media** | Uploaded images (alt text required). |
+| **Leads → Leads** and **Leads pipeline** | Every contact message, speaking inquiry and completed self-assessment, with status, pathway and private notes. The pipeline is a board with a column per status. |
+| **Settings → Users** | Accounts and roles. |
+
+**Roles:** `owner` and `admin` see everything, including leads and users. `editor` can write and
+publish content but cannot see leads or manage users. The first account created is the owner.
+
+**Not editable in the admin (yet):** the wording and photographs of the service pages, the FAQ, and
+the fields of the forms. Those still live in code (`app/(site)/…`, `lib/faq.ts`,
+`components/ContactForm.tsx`).
+
+Code map: collections and globals in `payload/collections/` and `payload/globals/`, access rules
+in `payload/access.ts`, the lead email in `payload/email/`, the pipeline board in `payload/views/`,
+and the site's read functions in `lib/cms.ts`.
+
+## The blog
+
+- **Addresses are unchanged.** Posts live at the top level (`/your-company-is-losing-value/`), as
+  on the WordPress site — not under `/blog/`. `app/(site)/[slug]/page.tsx` serves them.
+- **`/blog/`** shows the featured posts, then every post latest-first with a topic filter
+  (`?topic=`), a full-text search (`?q=`) and "Load more" (`?show=`).
+- **`/feed/`** is the RSS feed at the address the old site used; **`/sitemap.xml`** lists every
+  page and post.
+- **Old addresses redirect** (`next.config.ts`): `/category/…` to the matching topic, author and
+  tag pages, the blog's earlier address, and a handful of retired or renamed posts that other
+  posts still link to.
+
+### How the posts were imported
+
+`npm run import:wordpress` (`scripts/import-wordpress.ts`) reads the WordPress site's public API
+and writes `payload/seed-data/blog.json` plus web-sized copies of the featured images under
+`public/wp-content/uploads/` (their original addresses). For each post it:
+
+- removes inline colors, fonts and empty paragraphs, so every post takes the site's typography;
+- turns lines typed with "•" into real lists, and makes each post's largest heading a
+  second-level heading (the title is the page's only top-level heading);
+- makes links to the site itself relative, and repairs `mailto://` links;
+- **checks that the converted post contains exactly the same words as the original**, and stops
+  if any post differs.
+
+Two things were deliberately left out, and are listed by the import each time: one 138-pixel
+decorative inline image, and one automatic WordPress link preview.
+
+**Posts written on WordPress before launch** are picked up by running the import again and
+deploying: only posts not yet loaded are added, and posts already in the admin are never
+overwritten. After the domain moves to this site, pass the old host:
+`npm run import:wordpress -- --source https://old-host.example`.
+
+Topics are the WordPress site's ten categories, unchanged apart from dropping the "1." … "8."
+prefixes. The deck proposes seven new topics (slide 46); assigning each post to them is an
+editorial decision, made in the admin under **Blog → Topics** and on each post.
+
+## Pages and addresses
+
+Every address matches the current WordPress site exactly, trailing slash included
+(`trailingSlash: true` in `next.config.ts`), so nothing moves at launch.
+
+| Page | Address | Deck slides |
+|---|---|---|
+| Home | `/` | 7–12 |
+| Value Growth | `/value-building/` | 14–17 |
+| Business Exit & M&A | `/sell-your-business/` (`#options`, `#approached`) | 19–24 |
+| Business Valuation | `/business-valuation/` | 26–29 |
+| About | `/about-us/` (`#advisory-team`) | 31–34 |
+| Speaking & Media | `/speaking/` (`#inquire`) | 36–40 |
+| FAQ | `/sell-business-faq/` | 42–43 |
+| Blog | `/blog/`, posts at `/post-address/` | 45–47 |
+| Contact | `/contact-us/` | 51–52 |
+| Self-assessment (new) | `/assessment/` | 12, 17, 54 |
+| Privacy Policy, Terms of Use (new) | `/privacy/`, `/terms/` | — |
+| Admin | `/admin` | — |
+| Client-quotes design preview | `/preview/client-quotes/` — review only, never indexed | 11 |
+
+Page copy is the deck's own wording, checked sentence by sentence against the deck. The deck
+marks all of it "proposed, not approved", so treat it as a draft until David signs off.
+
+The public pages are in `app/(site)/`; the admin's own pages are in `app/(payload)/`.
+
+## Home page sections
+
+Top to bottom (`app/(site)/page.tsx`), with the deck slide each follows:
+
+1. **Hero** (`Hero.tsx`, slide 7) — full-width photo with a navy overlay; "Build value. Create
+   options. Exit on your terms."; two equal pathway cards, Value Growth (green) and Business Exit
+   & M&A (navy); one line offering the complimentary 30-minute conversation.
+2. **Stats strip** (`Stats.tsx`) — since 2000, 25+ years, team-based, 30-minute call.
+3. **Philosophy** (`Philosophy.tsx`, slide 8) — text beside a photo, with the Buyer's Lens panel.
+4. **Where are you today?** (`EntryPoints.tsx`, slide 9) — three cards: Growing, Considering a
+   transition, Approached by a buyer.
+5. **Differentiators band** (`Differentiators.tsx`, slide 10) — solid green, three columns.
+6. **About the firm** (`AboutFirm.tsx`, slide 31) — about the firm, not David; his profile belongs
+   on the About page.
+7. **Client quotes** (`Testimonials.tsx`, slide 11) — shows nothing until a quote is marked "Show
+   on website" in the admin.
+8. **Self-assessment teaser** (`AssessmentTeaser.tsx`, slide 12).
+9. **Contact** (`Contact.tsx` + `ContactForm.tsx`, slides 51–52) — booking link first, then a short
+   form: name, company (optional), email, phone (optional), topic, message (optional).
+
+`Header.tsx` and `Footer.tsx` are in the site layout and shared by every page.
+
+## Inner pages and shared blocks
+
+Each inner page is a short list of shared blocks, which is what keeps the pages looking like one
+site:
+
+| Block | What it is |
+|---|---|
+| `PageHero` | Opening of every inner page: section name, headline, paragraph, optional button, and a photo (with caption pills) or a panel. Light, not solid. |
+| `InfoCards` | A headline and a row of plain cards — a title and a sentence or two each. No icons. |
+| `ProcessSection` / `ProcessTrack` | The reusable **track graphic**: numbered stations along a line, across on a wide screen and down the page on a phone. Used once per page: Value Growth (Assess → Track), Business Exit (Prepare → Close), Valuation (three-step value conversation). |
+| `SplitSection` | Text beside a photo or a panel. |
+| `LensPanel` | Navy panel of three term-and-detail pairs ("Before you respond"). |
+| `CtaBand` / `ConversationBand` | The one solid band per page. `ConversationBand` is the standard closing call to action: the complimentary 30-minute conversation. |
+| `FaqList` | Expandable questions built on `<details>`; data in `lib/faq.ts`. |
+| `SpeakingEngagements`, `SpeakingCatalog`, `EngagementCard` | Featured engagements and the filterable catalog, read from the admin. |
+| `PostCard`, `PostBody` | A post on the blog page, and the text of a post (typography under `.post-body` in `globals.css`). |
+| `LegalPage` | Layout of the Privacy Policy and Terms of Use. |
+| `ArrowLink`, `Chips`, `SectionHeading`, `StrengthsCard` | Small shared pieces. |
+
+Each page uses one primary call to action (the conversation), a soft-blue hero, alternating white
+and soft-tint sections, and a single solid band at the end.
+
+**Speaking engagements** follow David's rule so every card looks complete whatever media exists:
+a photo from the event, else the organization's logo, else his headshot; a clip is linked from the
+card when there is one. An engagement shows when "Show on website" is ticked in the admin.
+
+The **speaking inquiry form** is `ContactForm` in `mode="speaking"`: same endpoint, topic fixed to
+"Speaking", with an event date and a format in place of the topic picker.
+
+## Forms and leads
+
+Both forms and the self-assessment post to the site's own endpoints (`app/(site)/api/contact/`,
+`app/(site)/api/assessment/`). Each submission is validated, stored as a lead in the admin, and
+emailed to `LEAD_NOTIFY_EMAIL`. A hidden field catches automated spam: such submissions get a
+normal-looking reply and are discarded. If the database is unavailable the submission is written
+to the server log, so it is never lost silently.
+
+## Promotional messages (ConvertBox)
+
+`components/ConvertBox.tsx` loads [ConvertBox](https://convertbox.com) on every public page — not
+in the admin, and not in local development. It shows the pop-ups and banners set up in the
+ConvertBox dashboard; the previous site loaded the same account. The embed ID is `convertBoxId` in
+`lib/site.ts`; set it to `''` to switch ConvertBox off.
+
+The Privacy Policy has a section describing it ("Promotional messages on this site"). Keep the two
+in step: if ConvertBox is removed, or another such tool is added, change the policy in the same
+commit.
+
+## Self-assessment
+
+`/assessment/` (`components/AssessmentTool.tsx`) runs in three steps on one page: name and email,
+a yes or no for each statement, then the score, the areas answered "no", and the offer of a
+complimentary 30-minute debrief (the Calendly link opens with the visitor's name and email filled
+in). The results print as a one-page sheet.
+
+- **Statements and score bands** are edited in the admin (**Content → Self-assessment**). The ten
+  statements there are the deck's draft (slide 54), word for word; David is supplying his final
+  fifteen. The bands are the deck's three, with cut-offs as shares of the maximum so they hold for
+  any number of statements: below 35%, 35–69%, 70% and above.
+- **Results** are re-scored on the server and stored with the lead, answer by answer.
+
+## Design tokens
+
+Defined in `tailwind.config.ts`.
 
 ### Colors
+
 | Token | Hex | Usage |
 |---|---|---|
-| Accent (mint/teal) | `#43c3a0` | primary buttons, links, icons, eyebrows, differentiators band |
-| Accent hover | `#37a98a` | button/link hover |
-| Accent tint | `#eafaf5` | icon circle backgrounds |
-| Accent light (on dark) | `#8fe3cc` | hero eyebrow, quote attribution |
-| Slate (top bar) | `#3a4148` | utility bar background |
-| Ink (headings) | `#2b3038` | all headings, nav text |
-| Body gray | `#737b83` | body copy |
-| Muted label gray | `#8b939a` | uppercase stat/field labels |
-| Light section | `#f5f7f8` | alternating section backgrounds, cards |
-| Border | `#eaedef` / `#dce1e4` | card borders / input borders |
-| Footer bg | `#2a3038` | footer |
-| Footer text | `#a7afb6` | footer links |
-| Error | `#d9534f` | form validation messages |
-| Success bg / text | `#eafaf5` / `#2f8a72` | form success banner |
+| `brand` | `#115E30` | Primary green — buttons, links, icons, eyebrows, emphasis band |
+| `brand-dark` | `#0C4623` | Green hover |
+| `brand-tint` | `#EFF5F0` | Soft green — section backgrounds, icon circles |
+| `brand-light` | `#A9DDB9` | Green on dark backgrounds |
+| `navy` | `#1C2B52` | Primary blue — footer, pathway card, quote band |
+| `navy-dark` | `#131E3B` | Top bar |
+| `navy-tint` | `#EFF2F8` | Soft blue — hero and alternating section backgrounds, cards |
+| `ink` | `#1C2B52` | Headings and navigation text |
+| `body` | `#566070` | Body copy |
+| `muted` | `#5F697C` | Small uppercase labels |
+| `line` / `line-input` | `#E3E8F0` / `#CFD6E2` | Card and input borders |
+| `error` | `#B42318` | Form validation messages |
 
-### Typography
-- **Headings / nav / buttons / stat numbers:** `Poppins` (Google Fonts), weights 500/600/700.
-  Buttons & nav CTAs are UPPERCASE with `letter-spacing` ~`.12–.16em`.
-- **Body:** `Open Sans` (Google Fonts), weights 400/600/700.
-- Load with `display=swap`.
+Solid navy and green are for emphasis only: the hero cards, one band per page, the buttons and the
+footer. Everything else is white or a soft tint. All text and button pairings meet WCAG AA
+contrast (white on green is 7.9:1; white on navy is 13.9:1).
 
-Scale (hifi):
-- Hero H1: `clamp(36px, 5.6vw, 62px)`, weight 700, line-height 1.07, letter-spacing -.01em
-- Section H2: `clamp(28px, 3.6vw, 40px)`, weight 700, line-height 1.18
-- Card H3: 21px, weight 600
-- Eyebrow: 13px, weight 600, uppercase, letter-spacing .24em, color accent
-- Body: 15–16px, line-height 1.75–1.8
-- Stat number: 24–34px Poppins 700; stat label: 12–13px uppercase, letter-spacing .08em
+### Typography, spacing, motion
 
-### Spacing / radius / shadow
-- Content max-width: **1180px**, horizontal padding 24px.
-- Standard section vertical padding: **96px** top/bottom (stats strip 48px; differentiators 64px).
-- Border radius: buttons `2px`, cards/inputs `3–6px`, avatars/icon circles `50%`.
-- Card hover shadow: `0 22px 46px rgba(30,50,60,.10)` with `transform: translateY(-8px)`.
-- Sticky-header scrolled shadow: `0 6px 22px rgba(20,30,40,.10)`.
+Unchanged from the original design:
 
----
+- **Headings / nav / buttons:** Poppins 500/600/700. Buttons are uppercase with wide tracking.
+- **Body:** Open Sans 400/600/700.
+- Hero H1 `clamp(36px, 5.6vw, 62px)`; section H2 `clamp(28px, 3.6vw, 40px)`; card H3 21px.
+- Standard section padding 96px top and bottom. Buttons `2px` radius, cards `3–6px`.
+- Scroll reveal: elements marked `data-reveal` fade up once (`ScrollReveal.tsx`); skipped for
+  visitors who prefer reduced motion.
 
-## Screens / Views
-Single scrolling page. Sections top → bottom:
+Two deliberate changes: the content width is **1240px** (was 1180px) so six navigation items and
+the button fit on one row, and navigation text is 15.5px semi-bold (was 15px medium).
 
-1. **Top utility bar** (`#3a4148`, min-height 46px)
-   - Left: phone `(770) 329-5224` (tel link), "Schedule a Meeting" (→ #contact), "Metro Atlanta, Georgia" — each with a mint line icon.
-   - Right: "FAQ", "Insights", and a circular LinkedIn icon button (bg `rgba(255,255,255,.08)`, hover fill `#43c3a0`).
-   - The three left middle items + FAQ/Insights hide below 980px (`.vt-topx`).
+### Breakpoints
 
-2. **Sticky header** (white, `position: sticky; top:0; z-index:60`, min-height 86px)
-   - Left: Value Track logo image, height 46px.
-     Src: `https://getonthevaluetrack.com/wp-content/uploads/cropped-the-value-track-logo-e1689430795234-262x69.png`
-   - Center (desktop ≥980px): nav — Home (#home), Services (#services), Why Us (#why), About (#about), **Insights** (→ `https://insights.getonthevaluetrack.com`). Poppins 500, 15px, ink, hover accent.
-   - Right (desktop): "GET IN TOUCH" outlined button — 2px accent border, uppercase, hover fills accent white text.
-   - Below 980px: nav + CTA hidden; a mint hamburger button (46×46, `#43c3a0`) toggles a full-width vertical dropdown menu (same links, last item is a solid accent "Get in Touch").
-   - On scroll (>18px) the header gains the scrolled shadow.
+- `desk` (981px): two-column layouts take their desktop form.
+- `nav` (1240px): the full navigation replaces the hamburger menu.
 
-3. **Hero** (`#home`, min-height 640px)
-   - Full-bleed background image with overlay `linear-gradient(120deg, rgba(30,44,50,.82), rgba(38,55,60,.55))` over `images.unsplash.com/photo-1521737604893-d14cc237f11d` (**placeholder**).
-   - Left-aligned content, max-width 660px, white:
-     - Eyebrow: "Planning to Sell?"
-     - H1: "Get your business on the Value Track."
-     - Sub: "Build the value of your business before you sell — then sell it right and get the return you deserve for your life's work."
-     - Buttons: solid mint "Schedule a Meeting" (→ #contact) + ghost/outline "Our Services" (→ #services).
+## Images
 
-4. **Stats strip** (`#f5f7f8`, auto-fit grid min 210px)
-   - 4 items, each = mint line icon + uppercase label + Poppins 700 value:
-     - In Business Since — **2000**
-     - Owner Experience — **25+ Years**
-     - Our Approach — **Team-Based**
-     - Get Started — **60-Min Meeting**
+All images are served by the site itself — nothing loads from the WordPress site, so nothing
+breaks when it is switched off.
 
-5. **Mission / intro** (white, 2-col auto-fit min 340px)
-   - Left copy: eyebrow "Our Mission"; H2 "The toughest, most important sale you'll ever make — is selling your business."; accent lead "Our mission is to help you do it right."; two paragraphs; "More About Us →" link.
-   - Right: image (`photo-1600880292203-757bb62b4baf`, **placeholder**), 480px tall, `object-fit:cover`, with an overlapping mint badge card bottom-left: "20+ / years helping owners own their future".
+- `public/images/logo.png`, `logo-white.png` — the logo supplied in the deck ("The Value Track
+  Advisory Partners"), and a white version for the navy footer. **David has not yet confirmed
+  which logo is official**, and a vector original would be better than this 474px copy.
+- Six editorial photographs from the deck, enlarged from 764px-wide copies. They are soft on
+  high-density screens. **Replace with the full-size originals** once David sends them and confirms
+  they may be published. `lib/site.ts` lists where each is used so no photo repeats within a page.
+- `david-shavzin-headshot.jpg`, `david-shavzin-speaking.jpg` — David's own photographs, from the
+  deck.
+- `public/wp-content/uploads/` — the blog's 37 featured images, resized to at most 1600px wide
+  (20.5 MB down to 5.5 MB) at their original addresses. Four large PNG photographs became JPEGs.
+- Images uploaded in the admin go to the configured storage (see `S3_BUCKET`).
 
-6. **Services** (`#services`, `#f5f7f8`)
-   - Centered header: eyebrow "What We Do", H2 "How we get your business on track", sub.
-   - Auto-fit grid (min 300px) of **6 cards** (white, mint icon circle, H3, description, "Learn More →"). Hover = lift + shadow. Cards:
-     Value Building · Sell Your Business · Business Valuation · Exit Planning · Sale-Readiness Review · Speaking & Workshops. (Exact copy is in the HTML file.)
+## Before launch
 
-7. **Why Us / Sale-Readiness** (`#why`, white, 2-col)
-   - Left: image (`photo-1454165804606-c3d57bc86b40`, **placeholder**), 500px tall.
-   - Right: eyebrow "Sale-Readiness"; H2 "It's time to kick the tires on your own business."; paragraph; a 2-col auto-fit list of 6 checkmark items (mint check icon + question); solid mint "Get Clear Today" button.
+Hosting — these need accounts and credentials, set as environment variables:
 
-8. **Differentiators band** (solid `#43c3a0`, white text, 3 columns w/ left dividers)
-   - "A close partnership" · "A dynamic team approach" · "A smart, customized strategy" — each with a short paragraph.
+- **Production database** (`DATABASE_URL`) and a **session secret** (`PAYLOAD_SECRET`).
+- **Image storage** (`S3_*`) — without it, images uploaded in the admin disappear on redeploy.
+- **Email sender** (`SMTP_*`, `LEAD_NOTIFY_EMAIL`) — without it, leads are stored but nobody is emailed.
+- **`ALLOW_INDEXING=true`** on the live site only, at launch.
+- Run the blog import once more just before the switch, to pick up any new WordPress posts.
 
-9. **About / Founder** (`#about`, white, 2-col)
-   - Left: card (`#f5f7f8`) with a **"DS" monogram avatar** (120px circle, gradient `#43c3a0→#2f9e82`, **placeholder for a real headshot of David Shavzin**), name "David Shavzin", role "Founder, The Value Track", short line, "Connect on LinkedIn".
-   - Right: eyebrow "About Us"; H2 "Helping business owners own their future."; two paragraphs; three inline stats (2000 Practice Founded · 25 Yrs Experience · 1:1 Owner Partnership).
+David's decisions:
 
-10. **Quote band** (dark overlay `rgba(28,40,45,.88)` over `photo-1486406146926-c627a92ad1ab`, **placeholder**)
-    - Centered mint quote glyph, large Poppins quote ("You deserve to capitalize on your life's work…"), attribution "The Value Track". **TODO in code: replace with real client testimonials.**
+- **Privacy Policy and Terms of Use** are complete drafts written for this site; they need his
+  attorney's review (governing law is set to Georgia). The policy's description of ConvertBox
+  should be checked against ConvertBox's own documentation, and the attorney should say whether
+  visitors need to be asked before it loads.
+- **Page copy, his bio and the three speaking engagements** follow the deck, which marks them
+  "proposed". The engagements carry no dates or clips yet.
+- **Client quotes** are loaded but hidden until he approves each one in the admin.
+- **Self-assessment:** his final fifteen statements, and confirmation of the score bands.
+- **Blog topics:** whether to move from the ten existing categories to the deck's seven.
+- **Newsletter:** the blog's "Stay on The Value Track" band links to LinkedIn until he chooses
+  between the LinkedIn newsletter and an email list.
+- **Logo and photographs:** the official logo file and full-size originals of the six photos.
 
-11. **Contact** (`#contact`, `#f5f7f8`, 2-col)
-    - Left: eyebrow "Contact Us"; H2 "Get clear on the sale-readiness of your business."; paragraph; three info rows (Call Us, Email/Schedule, Connect) each with a mint icon circle.
-    - Right: white form card (border, soft shadow) — fields **Name, Email, Phone (optional), Message** + full-width mint submit "Schedule a Meeting". A success banner shows above the form on valid submit.
+Not built: analytics, and editing of service-page text and form fields from the admin.
 
-12. **Footer** (`#2a3038`, auto-fit grid)
-    - Col 1: grayscale/light Value Track logo (same src as header, CSS `filter: grayscale(1) brightness(0) invert(0.78)`), tagline, circular LinkedIn button.
-    - Col 2 "Explore": Home, Services, Why Us, About.
-    - Col 3 "Services": Value Building, Sell Your Business, Business Valuation, Speaking (link to live site pages).
-    - Col 4 "Get In Touch": phone, Contact Us, FAQ, "Metro Atlanta, Georgia".
-    - Bottom bar: "Copyright © 2010 – 2026 The Value Track. All rights reserved." + demo note.
+## Original design reference
 
----
-
-## Interactions & Behavior
-- **Smooth-scroll anchors:** `html { scroll-behavior: smooth; scroll-padding-top: 140px; }` so anchor targets clear the sticky top bar + header.
-- **Sticky header shadow:** scroll listener toggles box-shadow when `scrollY > 18`.
-- **Scroll reveal:** elements marked `data-reveal` start at `opacity:0; translateY(26px)` and animate to visible via `IntersectionObserver` (`threshold 0.1`, `rootMargin 0 0 -30px 0`), transition `opacity/transform .7s ease`, unobserved after firing.
-- **Mobile menu:** hamburger toggles a `menuOpen` boolean; links close it on click. Breakpoint 980px.
-- **Button/link hovers:** accent → accent-dark; primary buttons also `translateY(-2px)`; cards lift + shadow; ghost hero button inverts to white bg.
-
-## Form: validation rules & state
-State: `{ name, email, phone, message }`, plus `errors` object and `sent` boolean.
-- **Name:** required.
-- **Email:** required; regex `^[^@\s]+@[^@\s]+\.[^@\s]+$`.
-- **Message:** required.
-- **Phone:** optional.
-- On submit: `preventDefault`; if any errors, render inline error text (`#d9534f`) under the field; else show success banner, clear the form.
-- **Backend is stubbed** — see the `TODO` in the submit handler. Wire `form` state to a real endpoint / form service (Formspree, HubSpot, serverless function). Currently it only `console.log`s.
-
-## Responsive behavior
-- Layout uses `grid` with `repeat(auto-fit, minmax(...))` and `clamp()` type — most sections reflow with no media queries.
-- Only breakpoint (≤980px): swap desktop nav + header CTA for the hamburger menu, and hide the extra top-bar items.
-
-## Assets
-- **Logo (real):** `https://getonthevaluetrack.com/wp-content/uploads/cropped-the-value-track-logo-e1689430795234-262x69.png` — header (as-is) and footer (grayscale filter). Replace with a hosted asset in production.
-- **Photography (PLACEHOLDERS — replace with licensed Value Track imagery):**
-  - Hero: `images.unsplash.com/photo-1521737604893-d14cc237f11d`
-  - Mission: `images.unsplash.com/photo-1600880292203-757bb62b4baf`
-  - Why Us: `images.unsplash.com/photo-1454165804606-c3d57bc86b40`
-  - Quote band: `images.unsplash.com/photo-1486406146926-c627a92ad1ab`
-  - Value Track ships `img_build_value_before_sale_h1410.webp` and `img_sell_for_return_h1410.webp` on their site.
-- **Founder photo:** currently a "DS" monogram — replace with a real headshot.
-- **Icons:** inline SVGs (stroke style, mint) — reuse or swap for the codebase's icon library.
-- **Fonts:** Poppins + Open Sans via Google Fonts.
-
-## Content source
-All copy, service names, founder bio, phone, and LinkedIn were pulled from the live site:
-`https://getonthevaluetrack.com/`, `/about-us/`, `/business-valuation/`. No invented facts.
-
-## Files
-- `Value Track.dc.html` — the full design reference (markup, inline styles, JS logic). Open in a browser to view; use as the source of truth for exact copy, SVG icons, and styling.
-- `support.js` — prototype runtime only; **do not port**.
+`Value Track.dc.html` is the HTML prototype the first build was made from, and `support.js` is the
+runtime that lets it open in a browser. They show the pre-refresh design (mint and slate, single
+page) and are kept for reference only — **do not port `support.js`**.

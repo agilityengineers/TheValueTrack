@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 // Scroll-reveal per the handoff spec: [data-reveal] elements start at
@@ -7,7 +8,10 @@ import { useEffect } from 'react';
 // (threshold 0.1, rootMargin 0 0 -30px 0), unobserved after firing.
 // Initial styles are applied from JS so content stays visible without JS,
 // and everything stays visible for reduced-motion users.
+// Lives in the root layout, so it re-runs whenever the page changes.
 export default function ScrollReveal() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
     if (elements.length === 0) return;
@@ -35,7 +39,7 @@ export default function ScrollReveal() {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   return null;
 }

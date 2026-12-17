@@ -1,38 +1,40 @@
 import type { Config } from 'tailwindcss';
 
-// Design tokens from the handoff README (Global Design Tokens).
+// Design tokens for the 2027 refresh. Layout, type scale, spacing and shadows
+// are unchanged from the original handoff; the palette is David Shavzin's
+// brand navy and green (deck slide 4) in place of mint and slate.
 const config: Config = {
-  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
+  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        mint: {
-          DEFAULT: '#43c3a0', // accent — buttons, links, icons, eyebrows, differentiators band
-          dark: '#37a98a', // accent hover
-          tint: '#eafaf5', // icon circle backgrounds
-          light: '#8fe3cc', // accent light on dark — hero eyebrow, quote attribution
+        brand: {
+          DEFAULT: '#115E30', // primary green — buttons, links, icons, eyebrows, emphasis band
+          dark: '#0C4623', // green hover
+          tint: '#EFF5F0', // soft green — section backgrounds, icon circles
+          light: '#A9DDB9', // green on dark — hero eyebrow, quote attribution
         },
-        ink: '#2b3038', // headings, nav text
-        body: '#737b83', // body copy
-        muted: '#8b939a', // uppercase stat/field labels
-        section: '#f5f7f8', // alternating section backgrounds, cards
+        navy: {
+          DEFAULT: '#1C2B52', // primary blue — top bar, footer, pathway card, emphasis
+          dark: '#131E3B', // deeper navy — top bar, hero overlay base
+          tint: '#EFF2F8', // soft blue — alternating section backgrounds
+          light: '#C9D3EA', // navy-tinted text on dark
+        },
+        ink: '#1C2B52', // headings, nav text (brand navy)
+        body: '#566070', // body copy (6.4:1 on white)
+        muted: '#5F697C', // uppercase stat/field labels (4.9:1 on soft blue)
         line: {
-          DEFAULT: '#eaedef', // card borders
-          input: '#dce1e4', // input borders
-        },
-        topbar: {
-          DEFAULT: '#3a4148', // slate utility bar
-          text: '#c8ced3',
-          bright: '#e7ebee',
+          DEFAULT: '#E3E8F0', // card borders
+          input: '#CFD6E2', // input borders
         },
         footer: {
-          DEFAULT: '#2a3038',
-          text: '#a7afb6',
+          text: '#B4BFD9',
+          fine: '#9BA8C7',
         },
-        error: '#d9534f',
+        error: '#B42318',
         success: {
-          DEFAULT: '#2f8a72',
-          border: '#b9e9dc',
+          DEFAULT: '#115E30',
+          border: '#B7D9C3',
         },
       },
       fontFamily: {
@@ -42,19 +44,21 @@ const config: Config = {
       fontSize: {
         hero: ['clamp(36px, 5.6vw, 62px)', { lineHeight: '1.07', letterSpacing: '-0.01em', fontWeight: '700' }],
         h2: ['clamp(28px, 3.6vw, 40px)', { lineHeight: '1.18', fontWeight: '700' }],
-        quote: ['clamp(22px, 3vw, 32px)', { lineHeight: '1.45' }],
+        quote: ['clamp(19px, 2.1vw, 23px)', { lineHeight: '1.55' }],
       },
       boxShadow: {
-        card: '0 22px 46px rgba(30, 50, 60, 0.10)',
-        header: '0 6px 22px rgba(20, 30, 40, 0.10)',
-        badge: '0 18px 40px rgba(45, 90, 80, 0.28)',
-        form: '0 20px 50px rgba(30, 50, 60, 0.06)',
+        card: '0 22px 46px rgba(28, 43, 82, 0.12)',
+        header: '0 6px 22px rgba(19, 30, 59, 0.10)',
+        badge: '0 18px 40px rgba(19, 30, 59, 0.28)',
+        form: '0 20px 50px rgba(28, 43, 82, 0.07)',
+        menu: '0 18px 40px rgba(19, 30, 59, 0.16)',
       },
       maxWidth: {
-        shell: '1180px', // content max-width
+        shell: '1240px', // content and header max-width (1180px before the refresh; widened so the six-item navigation fits)
       },
       screens: {
-        desk: '981px', // single breakpoint: ≤980px swaps nav for hamburger
+        desk: '981px', // content layouts switch to their desktop form
+        nav: '1240px', // full navigation replaces the hamburger
       },
     },
   },

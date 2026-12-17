@@ -1,0 +1,198 @@
+import type { CollectionConfig, Where } from 'payload';
+import { richTextToPlain } from '../../lib/richText';
+import { isLoggedIn } from '../access';
+import { revalidatePaths } from '../hooks/revalidate';
+
+// Addresses the site already uses. A post lives at the top level of the
+// address (getonthevaluetrack.com/post-slug/), so its slug must not be one of these.
+const RESERVED_SLUGS = new Set([
+  'value-building',
+  'sell-your-business',
+  'business-valuation',
+  'about-us',
+  'speaking',
+  'sell-business-faq',
+  'blog',
+  'contact-us',
+  'assessment',
+  'privacy',
+  'terms',
+  'admin',
+  'api',
+  'preview',
+  'category',
+  'author',
+  'feed',
+  'images',
+  'wp-content',
+  'sitemap.xml',
+  'robots.txt',
+]);
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+}
+
+export const Posts: CollectionConfig = {
+  slug: 'posts',
+  labels: { singular: 'Blog post', plural: 'Blog posts' },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'publishedAt', '_status', 'featured'],
+    group: 'Blog',
+    description:
+      'David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived.',
+  },
+  defaultSort: '-publishedAt',
+  versions: {
+    drafts: true,
+    maxPerDoc: 20,
+  },
+  access: {
+    // Visitors see published posts whose date has arrived. Signed-in people see everything.
+    read: ({ req }) => {
+      if (req.user) return true;
+      const published: Where = {
+        and: [
+          { _status: { equals: 'published' } },
+          { publishedAt: { less_than_equal: new Date().toISOString() } },
+        ],
+      };
+      return published;
+    },
+    create: isLoggedIn,
+    update: isLoggedIn,
+    delete: isLoggedIn,
+  },
+  fields: [
+    { name: 'title', type: 'text', required: true },
+    {
+      name: 'excerpt',
+      type: 'textarea',
+      admin: {
+        description:
+          'One or two sentences shown on the blog page and in search results. Left blank, the start of the post is used.',
+      },
+    },
+    {
+      name: 'featuredImage',
+      type: 'upload',
+      relationTo: 'media',
+      admin: { description: 'Shown at the top of the post and on its card.' },
+    },
+    {
+      // Imported posts keep the image file from the original site, at its original address.
+      name: 'bundledImage',
+      label: 'Image from the original site',
+      type: 'text',
+      admin: {
+        readOnly: true,
+        condition: (data) => Boolean(data?.bundledImage),
+        description: 'Used when no featured image is chosen above.',
+      },
+    },
+    // Its size, so the page can reserve the right space before the image loads.
+    { name: 'bundledImageWidth', type: 'number', admin: { hidden: true } },
+    { name: 'bundledImageHeight', type: 'number', admin: { hidden: true } },
+    { name: 'content', type: 'richText', required: true },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'The post’s address: getonthevaluetrack.com/slug/. Left blank, it is made from the title. Changing it later breaks existing links.',
+      },
+      hooks: {
+        beforeValidate: [
+          ({ value, data }) => {
+            if (typeof value === 'string' && value.trim()) return slugify(value);
+            if (typeof data?.title === 'string') return slugify(data.title);
+            return value;
+          },
+        ],
+      },
+      validate: (value: unknown) => {
+        if (typeof value !== 'string' || !value) return 'A post needs an address.';
+        if (RESERVED_SLUGS.has(value)) return `“${value}” is already the address of a page on the site.`;
+        return true;
+      },
+    },
+    {
+      name: 'publishedAt',
+      label: 'Publish date',
+      type: 'date',
+      required: true,
+      defaultValue: () => new Date().toISOString(),
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'Set a future date to schedule the post.',
+      },
+    },
+    {
+      name: 'featured',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: 'Featured posts lead the blog page. The three most recent are shown.',
+      },
+    },
+    {
+      name: 'topics',
+      type: 'relationship',
+      relationTo: 'topics',
+      hasMany: true,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'author',
+      type: 'text',
+      defaultValue: 'David Shavzin',
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'seo',
+      label: 'Search engines',
+      type: 'group',
+      admin: { description: 'Optional. Left blank, the title and excerpt are used.' },
+      fields: [
+        { name: 'title', type: 'text' },
+        { name: 'description', type: 'textarea' },
+      ],
+    },
+    // The post's title, excerpt and words without formatting, kept up to date on every
+    // save so the blog's search box can look inside posts, not only at their titles.
+    { name: 'searchText', type: 'textarea', admin: { hidden: true } },
+  ],
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        if (data?.content) {
+          data.searchText = [data.title, data.excerpt, richTextToPlain(data.content)].filter(Boolean).join('\n');
+        }
+        return data;
+      },
+    ],
+    afterChange: [
+      ({ doc, previousDoc, req }) => {
+        const paths = ['/', '/blog/', '/feed/', `/${doc.slug}/`];
+        if (previousDoc?.slug && previousDoc.slug !== doc.slug) paths.push(`/${previousDoc.slug}/`);
+        revalidatePaths(req, paths);
+        return doc;
+      },
+    ],
+    afterDelete: [({ doc, req }) => revalidatePaths(req, ['/', '/blog/', '/feed/', `/${doc.slug}/`])],
+  },
+};

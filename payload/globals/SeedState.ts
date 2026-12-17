@@ -1,0 +1,22 @@
+import type { GlobalConfig } from 'payload';
+
+// Remembers which starting content has been loaded, so the first-run seed
+// never runs twice — even if someone later deletes everything on purpose.
+// Hidden from the admin and closed to visitors.
+export const SeedState: GlobalConfig = {
+  slug: 'seed-state',
+  admin: { hidden: true },
+  access: {
+    read: () => false,
+    update: () => false,
+  },
+  fields: [
+    { name: 'topics', type: 'checkbox', defaultValue: false },
+    // The imported posts already loaded, by address. A later import adds only posts
+    // that are not on this list, so a post deleted in the admin never comes back.
+    { name: 'postSlugs', type: 'json' },
+    { name: 'engagements', type: 'checkbox', defaultValue: false },
+    { name: 'testimonials', type: 'checkbox', defaultValue: false },
+    { name: 'assessment', type: 'checkbox', defaultValue: false },
+  ],
+};

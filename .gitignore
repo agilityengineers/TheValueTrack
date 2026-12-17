@@ -11,7 +11,15 @@ next-env.d.ts
 
 # env files
 .env*
+!.env.example
+
+# files uploaded through the admin during local development
+/media/
 
 # misc
 .DS_Store
 npm-debug.log*
+
+# Replit
+.cache/
+.local/
