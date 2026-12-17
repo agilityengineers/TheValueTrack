@@ -74,15 +74,19 @@ export default function AboutPage() {
         body="David brings 12 years of corporate M&A, finance and operations experience and more than 25 years advising business owners. He co-founded XPX Atlanta and served as its president, and is a past president of IMC Georgia."
         mediaSide="left"
         media={
-          <div className="relative mx-auto aspect-[16/17] w-full max-w-[440px] overflow-hidden rounded">
-            <Image
-              src={images.davidHeadshot}
-              alt="David Shavzin"
-              fill
-              placeholder="blur"
-              sizes="(min-width: 981px) 440px, 100vw"
-              className="object-cover object-top"
-            />
+          <div className="relative mx-auto aspect-square w-full max-w-[220px] sm:max-w-[300px] desk:mr-0">
+            {/* Soft brand-tint halo behind the portrait */}
+            <div aria-hidden className="absolute -inset-4 rounded-full bg-brand-tint" />
+            <div className="relative h-full w-full overflow-hidden rounded-full ring-4 ring-white shadow-lg">
+              <Image
+                src={images.davidHeadshot}
+                alt="David Shavzin"
+                fill
+                placeholder="blur"
+                sizes="(min-width: 640px) 300px, 220px"
+                className="object-cover object-[50%_20%]"
+              />
+            </div>
           </div>
         }
       >
