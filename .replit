@@ -1,20 +1,20 @@
+# Replit configuration — press Run to install deps and start the Next.js dev server.
+run = "npm install && npm run dev"
+entrypoint = "app/(site)/page.tsx"
+# Node 24, as the Replit workspace already uses. The admin (Payload CMS) needs 24.22.3 or newer.
 modules = ["nodejs-24"]
+hidden = [".config", ".next", "node_modules"]
 
+[env]
+NEXT_TELEMETRY_DISABLED = "1"
+
+# Production deployment (Replit Deployments → Autoscale).
+# Replit injects PORT; the npm scripts bind 0.0.0.0:$PORT.
 [deployment]
-router = "application"
 deploymentTarget = "autoscale"
+build = ["sh", "-c", "npm install && npm run build"]
+run = ["sh", "-c", "npm run start"]
 
-[deployment.postBuild]
-args = ["pnpm", "store", "prune"]
-env = { "CI" = "true" }
-
-[workflows]
-runButton = "Project"
-
-[agent]
-stack = "PNPM_WORKSPACE"
-expertMode = true
-
-[postMerge]
-path = "scripts/post-merge.sh"
-timeoutMs = 20000
+[[ports]]
+localPort = 3000
+externalPort = 80
