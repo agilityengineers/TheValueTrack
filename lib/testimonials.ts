@@ -1,9 +1,9 @@
 // Client quotes for the home page (deck slide 11), one per pathway.
 //
-// The section stays hidden until at least one quote is marked approved.
-// The two below are the quotes on the current getonthevaluetrack.com home
-// page, word for word. David has said he will supply newer ones; set
-// `approved: true` only once he confirms the wording and attribution.
+// Quotes are managed in the admin (Client quotes). These two are the quotes on
+// the previous getonthevaluetrack.com home page, word for word: the starting
+// content loaded into the admin, hidden until someone ticks "Show on website".
+// With no database connected they stay hidden here too (`approved: false`).
 
 export type Testimonial = {
   pathway: 'Value growth' | 'Business exit';

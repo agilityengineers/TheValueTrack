@@ -1,19 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  ENGAGEMENT_TYPES,
-  ENGAGEMENT_TYPE_LABELS,
-  type Engagement,
-  type EngagementType,
-} from '@/lib/speaking';
+import type { SiteEngagement } from '@/lib/cms';
+import { ENGAGEMENT_TYPES, ENGAGEMENT_TYPE_LABELS, type EngagementType } from '@/lib/speaking';
 import EngagementCard from './EngagementCard';
 
 type Filter = 'All' | EngagementType;
 
 // Every appearance, newest first, with a filter per type (deck slide 39).
 // Only the types that actually have entries get a filter button.
-export default function SpeakingCatalog({ engagements }: { engagements: Engagement[] }) {
+export default function SpeakingCatalog({ engagements }: { engagements: SiteEngagement[] }) {
   const [filter, setFilter] = useState<Filter>('All');
 
   const sorted = [...engagements].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));

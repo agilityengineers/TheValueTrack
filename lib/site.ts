@@ -56,6 +56,9 @@ export const routes = {
   terms: '/terms/',
 } as const;
 
+// The site's public address, for links that must be absolute (RSS feed, sitemap, search data).
+export const siteUrl = 'https://getonthevaluetrack.com';
+
 export const links = {
   linkedin: 'https://www.linkedin.com/in/davidshavzin/',
   // Weekly interview articles stay on the Insights platform.

@@ -1,13 +1,12 @@
-import { visibleEngagements } from '@/lib/speaking';
+import { getEngagements } from '@/lib/cms';
 import EngagementCard from './EngagementCard';
 import SectionHeading from './SectionHeading';
 import SpeakingCatalog from './SpeakingCatalog';
 
-// Featured engagements, then the full catalog (deck slides 38–39). Both render
-// nothing until an engagement is approved in lib/speaking.ts, so no unverified
-// appearance is ever published. `preview` is for /preview/speaking/ only.
-export default function SpeakingEngagements({ preview = false }: { preview?: boolean }) {
-  const all = visibleEngagements(preview);
+// Featured engagements, then the full catalog (deck slides 38–39). Managed in
+// the admin (Speaking engagements); an entry shows while "Show on website" is ticked.
+export default async function SpeakingEngagements() {
+  const all = await getEngagements();
   if (all.length === 0) return null;
 
   const featured = all.filter((item) => item.featured).slice(0, 3);

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { Engagement } from '@/lib/speaking';
+import type { SiteEngagement } from '@/lib/cms';
 import { images } from '@/lib/site';
 import { ExternalLinkIcon } from './icons';
 
@@ -19,7 +19,7 @@ function formatDate(date: string) {
 // logo, then David's headshot. A clip, when there is one, is linked from the
 // card. The fallback is the plain headshot, not the podium photo: that one
 // shows another organization's signage, which would mislabel the event.
-export default function EngagementCard({ engagement }: { engagement: Engagement }) {
+export default function EngagementCard({ engagement }: { engagement: SiteEngagement }) {
   const { organization, title, type, date, mediaUrl, photo, logo } = engagement;
   const showLogo = !photo && Boolean(logo);
 
@@ -27,8 +27,8 @@ export default function EngagementCard({ engagement }: { engagement: Engagement 
     <article className="flex h-full flex-col overflow-hidden rounded border border-line bg-white">
       <div className={`relative aspect-[16/10] ${showLogo ? 'bg-white' : 'bg-navy-tint'}`}>
         <Image
-          src={photo ?? logo ?? images.davidHeadshot}
-          alt={photo ? `${organization} event` : showLogo ? `${organization} logo` : ''}
+          src={photo?.src ?? logo?.src ?? images.davidHeadshot}
+          alt={photo?.alt ?? (showLogo ? (logo?.alt ?? `${organization} logo`) : '')}
           fill
           sizes="(min-width: 981px) 380px, 100vw"
           className={showLogo ? 'object-contain p-8' : photo ? 'object-cover' : 'object-cover object-[center_22%]'}

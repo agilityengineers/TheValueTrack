@@ -1,12 +1,13 @@
-import { testimonials, type Testimonial } from '@/lib/testimonials';
+import { getTestimonials } from '@/lib/cms';
 import { eyebrowOnDark } from '@/lib/styles';
 import { QuoteIcon } from './icons';
 
-// Deck slide 11. Renders nothing until a quote is approved (lib/testimonials.ts),
-// so no placeholder or unapproved endorsement is ever published.
+// Deck slide 11. Client quotes are managed in the admin (Client quotes) and
+// the section renders nothing until one is marked "Show on website", so no
+// unapproved endorsement is ever published.
 // `preview` shows every quote regardless — used only by /preview/client-quotes/.
-export default function Testimonials({ preview = false }: { preview?: boolean }) {
-  const visible: Testimonial[] = testimonials.filter((item) => preview || item.approved);
+export default async function Testimonials({ preview = false }: { preview?: boolean }) {
+  const visible = await getTestimonials(preview);
   if (visible.length === 0) return null;
 
   return (
@@ -20,9 +21,9 @@ export default function Testimonials({ preview = false }: { preview?: boolean })
           What owners value about working with us
         </h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-7">
-          {visible.map(({ pathway, quote, attribution, company }) => (
+          {visible.map(({ id, pathway, quote, attribution, company }) => (
             <figure
-              key={pathway}
+              key={id}
               data-reveal
               className="flex flex-col rounded border border-white/15 bg-white/[0.06] px-9 py-10"
             >

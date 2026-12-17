@@ -1,0 +1,157 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+  /* Anchor targets clear the sticky header. */
+  scroll-padding-top: 110px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+::selection {
+  background: #115e30;
+  color: #fff;
+}
+
+/* Visible keyboard focus for links and buttons. Sections with a dark or
+   green background set --focus to white (see the `on-dark` class). */
+:focus-visible {
+  outline: 2px solid var(--focus, #115e30);
+  outline-offset: 2px;
+}
+
+.on-dark {
+  --focus: #ffffff;
+}
+
+/* ---- Blog posts ----
+   Everything written in the admin's editor is shown with these styles, so a
+   post needs no formatting beyond headings, lists, links and emphasis. */
+.post-body {
+  font-size: 18px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.post-body > * + * {
+  margin-top: 1.35em;
+}
+
+.post-body h2,
+.post-body h3,
+.post-body h4 {
+  font-family: var(--font-poppins), sans-serif;
+  color: #1c2b52;
+  text-wrap: balance;
+}
+
+.post-body h2 {
+  margin-top: 2.1em;
+  font-size: clamp(24px, 2.7vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.post-body h3 {
+  margin-top: 1.9em;
+  font-size: clamp(20px, 2.1vw, 23px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.post-body h4 {
+  margin-top: 1.7em;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.post-body > :first-child {
+  margin-top: 0;
+}
+
+.post-body strong,
+.post-body b {
+  font-weight: 700;
+  color: #1c2b52;
+}
+
+.post-body a {
+  color: #115e30;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s;
+}
+
+.post-body a:hover {
+  color: #0c4623;
+  text-decoration-thickness: 2px;
+}
+
+.post-body a strong {
+  color: inherit;
+}
+
+.post-body u {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.post-body ul,
+.post-body ol {
+  padding-left: 1.5em;
+}
+
+.post-body ul {
+  list-style: disc;
+}
+
+.post-body ol {
+  list-style: decimal;
+}
+
+.post-body li + li,
+.post-body li > ul,
+.post-body li > ol {
+  margin-top: 0.5em;
+}
+
+.post-body li::marker {
+  color: #115e30;
+  font-weight: 600;
+}
+
+.post-body blockquote {
+  border-left: 3px solid #115e30;
+  padding: 0.15em 0 0.15em 1.3em;
+  font-size: 1.08em;
+  color: #1c2b52;
+}
+
+.post-body blockquote > * + * {
+  margin-top: 1em;
+}
+
+.post-body hr {
+  margin: 2.4em 0;
+  border: 0;
+  border-top: 1px solid #e3e8f0;
+}
+
+.post-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.post-body sup {
+  font-size: 0.7em;
+}

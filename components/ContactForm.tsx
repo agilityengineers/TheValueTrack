@@ -32,6 +32,8 @@ export default function ContactForm({ mode = 'general' }: { mode?: 'general' | '
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  // A field people never see. Automated spam fills it in; real visitors do not.
+  const [website, setWebsite] = useState('');
 
   const setField = (field: keyof ContactFields) => (event: React.ChangeEvent<FieldElement>) => {
     setForm((prev) => ({ ...prev, [field]: event.target.value }));
@@ -50,11 +52,11 @@ export default function ContactForm({ mode = 'general' }: { mode?: 'general' | '
     setSending(true);
     setSubmitError('');
     try {
-      // Trailing slash matches next.config.mjs, so the request is not redirected.
+      // Trailing slash matches next.config.ts, so the request is not redirected.
       const res = await fetch('/api/contact/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, form: mode, website }),
       });
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       setSent(true);
@@ -91,6 +93,18 @@ export default function ContactForm({ mode = 'general' }: { mode?: 'general' | '
         </div>
       )}
       <form onSubmit={handleSubmit} noValidate className="grid gap-x-5 gap-y-[18px] sm:grid-cols-2">
+        <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+          <label htmlFor="contact-website">Leave this field empty</label>
+          <input
+            id="contact-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+          />
+        </div>
         <div>
           <label htmlFor="contact-name" className={LABEL_CLASS}>
             Name

@@ -3,9 +3,9 @@ import vistageLogo from '@/public/images/speaking/vistage-logo.jpg';
 
 // Speaking & Media content (deck slides 37–39).
 //
-// An engagement appears on the site only when it is marked `approved: true`.
-// The three below are the deck's featured engagements, approved for use as the
-// deck states them. Add David's fuller list here as he assembles it.
+// Engagements are managed in the admin (Speaking engagements). The three below
+// are the deck's featured engagements: they are the starting content loaded
+// into the admin, and what the page shows if no database is connected.
 
 export const ENGAGEMENT_TYPES = ['Speaking', 'Podcast', 'Panel', 'Workshop'] as const;
 export type EngagementType = (typeof ENGAGEMENT_TYPES)[number];
@@ -79,8 +79,3 @@ export const speakingTopics = [
     copy: 'Understand what drives value and how buyers evaluate it.',
   },
 ];
-
-/** Engagements that may be shown. `preview` includes unapproved ones, for design review only. */
-export function visibleEngagements(preview = false): Engagement[] {
-  return engagements.filter((item) => preview || item.approved);
-}

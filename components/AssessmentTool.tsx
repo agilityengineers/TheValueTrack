@@ -4,9 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import {
-  assessmentStatements,
   scoreAssessment,
   validateAssessmentContact,
+  type AssessmentBand,
   type AssessmentContact,
   type AssessmentContactErrors,
   type AssessmentResult,
@@ -25,11 +25,17 @@ const SECONDARY_BUTTON =
 type Step = 'details' | 'statements' | 'result';
 type Answer = boolean | null;
 
-const TOTAL = assessmentStatements.length;
-
 // The self-assessment, in three steps on one page: name and email, a yes or no
-// for each statement, then the score with the offer of a debrief.
-export default function AssessmentTool() {
+// for each statement, then the score with the offer of a debrief. The
+// statements and score bands come from the admin (Self-assessment).
+export default function AssessmentTool({
+  statements,
+  bands,
+}: {
+  statements: string[];
+  bands: AssessmentBand[];
+}) {
+  const TOTAL = statements.length;
   const [step, setStep] = useState<Step>('details');
   const [contact, setContact] = useState<AssessmentContact>({ name: '', email: '' });
   const [contactErrors, setContactErrors] = useState<AssessmentContactErrors>({});
@@ -37,6 +43,8 @@ export default function AssessmentTool() {
   const [incomplete, setIncomplete] = useState(false);
   const [sending, setSending] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  // A field people never see. Automated spam fills it in; real visitors do not.
+  const [website, setWebsite] = useState('');
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -67,14 +75,14 @@ export default function AssessmentTool() {
     setSending(true);
     setSubmitError('');
     try {
-      // Trailing slash matches next.config.mjs, so the request is not redirected.
+      // Trailing slash matches next.config.ts, so the request is not redirected.
       const res = await fetch('/api/assessment/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...contact, answers: complete }),
+        body: JSON.stringify({ ...contact, answers: complete, website }),
       });
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-      setResult(scoreAssessment(complete));
+      setResult(scoreAssessment(complete, statements, bands));
       showStep('result');
     } catch {
       setSubmitError(
@@ -104,6 +112,18 @@ export default function AssessmentTool() {
         >
           {step === 'details' && (
             <form onSubmit={handleDetails} noValidate>
+              <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+                <label htmlFor="assessment-website">Leave this field empty</label>
+                <input
+                  id="assessment-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
+              </div>
               <p className={`mb-3 ${eyebrow} !text-[12px]`}>Step 1 of 2</p>
               <h2 className="mb-3 font-display text-[26px] font-semibold leading-snug text-ink">
                 Start with your details
@@ -194,7 +214,7 @@ export default function AssessmentTool() {
               </div>
 
               <ol className="border-t border-line">
-                {assessmentStatements.map((statement, index) => {
+                {statements.map((statement, index) => {
                   const missing = incomplete && answers[index] === null;
                   return (
                     <li key={statement} className="border-b border-line py-5">
@@ -288,9 +308,10 @@ export default function AssessmentTool() {
                 <div>
                   <p className="font-display text-[22px] font-semibold text-ink">{result.band}</p>
                   <p className="mt-1 text-[15.5px] leading-[1.6]">
-                    {result.gaps.length === 0
-                      ? 'You answered yes to every statement.'
-                      : 'Each “no” marks an area that deserves attention.'}
+                    {result.bandMessage ??
+                      (result.gaps.length === 0
+                        ? 'You answered yes to every statement.'
+                        : 'Each “no” marks an area that deserves attention.')}
                   </p>
                 </div>
               </div>

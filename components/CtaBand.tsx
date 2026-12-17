@@ -18,7 +18,8 @@ export default function CtaBand({
   id: string;
   title: string;
   body?: string;
-  cta: { label: string; href: string };
+  /** `external` opens another site in a new tab. */
+  cta: { label: string; href: string; external?: boolean };
   tone?: keyof typeof TONES;
 }) {
   return (
@@ -33,9 +34,16 @@ export default function CtaBand({
           </h2>
           {body && <p className="mt-4 text-[17px] leading-[1.75] text-white/90">{body}</p>}
         </div>
-        <Link href={cta.href} className={`shrink-0 ${btnOnDark}`}>
-          {cta.label}
-        </Link>
+        {cta.external ? (
+          <a href={cta.href} target="_blank" rel="noopener" className={`shrink-0 ${btnOnDark}`}>
+            {cta.label}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        ) : (
+          <Link href={cta.href} className={`shrink-0 ${btnOnDark}`}>
+            {cta.label}
+          </Link>
+        )}
       </div>
     </section>
   );
