@@ -46,8 +46,9 @@ const email = process.env.SMTP_HOST
 export default buildConfig({
   admin: {
     user: Users.slug,
-    // Fixed light theme avoids Payload's inline <script> inside <head>, which
-    // collides with Replit's preview proxy script during React 19 hydration.
+    // The admin wears the site's own colours, which are a light palette. A fixed
+    // theme also avoids Payload's inline <script> inside <head>, which collides
+    // with Replit's preview proxy script during React 19 hydration.
     theme: 'light',
     suppressHydrationWarning: true,
     importMap: {
@@ -58,8 +59,6 @@ export default buildConfig({
       description: 'The website admin for The Value Track.',
       icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' }],
     },
-    // The admin wears the site's own colours, which are a light palette.
-    theme: 'light',
     dateFormat: 'MMM d, yyyy, h:mm a',
     components: {
       // Fonts and colours: payload/components/BrandFonts.tsx and app/(payload)/custom.scss.
