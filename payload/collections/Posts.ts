@@ -1,44 +1,13 @@
-import type { CollectionConfig, Where } from 'payload';
+import type { CollectionConfig, PayloadRequest, Where } from 'payload';
+import { SYSTEM_PAGE_SLUGS } from '../../lib/builtIn';
 import { richTextToPlain } from '../../lib/richText';
 import { isLoggedIn } from '../access';
 import { revalidatePaths } from '../hooks/revalidate';
+import { RESERVED_SLUGS, slugify } from '../slugs';
 
-// Addresses the site already uses. A post lives at the top level of the
-// address (getonthevaluetrack.com/post-slug/), so its slug must not be one of these.
-const RESERVED_SLUGS = new Set([
-  'value-building',
-  'sell-your-business',
-  'business-valuation',
-  'about-us',
-  'speaking',
-  'sell-business-faq',
-  'blog',
-  'contact-us',
-  'assessment',
-  'privacy',
-  'terms',
-  'admin',
-  'api',
-  'preview',
-  'category',
-  'author',
-  'feed',
-  'images',
-  'wp-content',
-  'sitemap.xml',
-  'robots.txt',
-]);
-
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/['’]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 120);
-}
+// A post lives at the top level of the address (getonthevaluetrack.com/post-slug/),
+// beside the site's pages, so its slug must not be one of theirs.
+const PAGE_SLUGS = new Set<string>(SYSTEM_PAGE_SLUGS);
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -122,9 +91,13 @@ export const Posts: CollectionConfig = {
           },
         ],
       },
-      validate: (value: unknown) => {
+      validate: async (value: unknown, { req, event }: { req: PayloadRequest; event?: string }) => {
         if (typeof value !== 'string' || !value) return 'A post needs an address.';
-        if (RESERVED_SLUGS.has(value)) return `“${value}” is already the address of a page on the site.`;
+        if (RESERVED_SLUGS.has(value) || PAGE_SLUGS.has(value)) return `“${value}” is already the address of a page on the site.`;
+        // Looked up when saving, not on every keystroke.
+        if (event === 'onChange') return true;
+        const page = await req.payload.count({ collection: 'pages', where: { slug: { equals: value } }, req });
+        if (page.totalDocs) return `“${value}” is already the address of a page on the site.`;
         return true;
       },
     },

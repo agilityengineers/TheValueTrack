@@ -6,11 +6,15 @@
 
 import config from '@payload-config';
 import { getPayload, type Payload, type Where } from 'payload';
+import { cache } from 'react';
 import type { StaticImageData } from 'next/image';
-import type { Engagement as CmsEngagement, Lead, Media, Post, Topic } from '@/payload-types';
+import type { Engagement as CmsEngagement, Lead, Media, Page, Post, Topic } from '@/payload-types';
 import { assessmentStatements, DEFAULT_BANDS, type AssessmentBand } from './assessment';
 import { loadBlogSnapshot, type BlogSnapshot, type SnapshotPost } from './blogSnapshot';
+import { SYSTEM_PAGE_SLUGS } from './builtIn';
+import { builtInPage, builtInPages, type PageSection } from './pages/builtIn';
 import { readingMinutes, richTextToPlain, summarise } from './richText';
+import { defaultSiteSettings, type SiteSettingsData } from './siteDefaults';
 import { bundledClips, engagements as builtInEngagements } from './speaking';
 import { testimonials as builtInTestimonials } from './testimonials';
 
@@ -51,10 +55,138 @@ async function fromCms<T>(read: (cms: Payload) => Promise<T>, fallback: T | (() 
 
 export type SiteImage = { src: string | StaticImageData; alt: string };
 
-function mediaImage(media: number | Media | null | undefined, size?: 'card' | 'large'): SiteImage | undefined {
+export function mediaImage(media: number | Media | null | undefined, size?: 'card' | 'large'): SiteImage | undefined {
   if (!media || typeof media !== 'object') return undefined;
   const url = (size && media.sizes?.[size]?.url) || media.url;
   return url ? { src: url, alt: media.alt } : undefined;
+}
+
+/* ---- Site settings: contact details, menus, closing band ---- */
+
+const text = (value: string | null | undefined, fallback: string) => value?.trim() || fallback;
+
+/** What every page shares. Anything left empty in the admin falls back to the value the site ships with. */
+// Asked for by the layout and by several sections of a page; read once per request.
+export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
+  const defaults = defaultSiteSettings;
+
+  return fromCms(async (cms) => {
+    const doc = await cms.findGlobal({ slug: 'site-settings', depth: 0 });
+    // Before the first-run seed has filled it in, the global is empty.
+    if (!doc.phone) return defaults;
+    const links = (items: { label: string; href: string }[] | null | undefined) =>
+      (items ?? []).map(({ label, href }) => ({ label, href: href.trim() }));
+    return {
+      phone: text(doc.phone, defaults.phone),
+      email: text(doc.email, defaults.email),
+      booking: text(doc.booking, defaults.booking),
+      linkedin: text(doc.linkedin, defaults.linkedin),
+      linkedinLabel: text(doc.linkedinLabel, defaults.linkedinLabel),
+      // A menu emptied on purpose stays empty; one never set uses the starting menu.
+      primaryNav: doc.primaryNav ? links(doc.primaryNav) : defaults.primaryNav,
+      resourcesLabel: text(doc.resourcesLabel, defaults.resourcesLabel),
+      resourcesNav: doc.resourcesNav ? links(doc.resourcesNav) : defaults.resourcesNav,
+      headerCta: {
+        label: text(doc.headerCta?.label, defaults.headerCta.label),
+        href: text(doc.headerCta?.href, defaults.headerCta.href),
+      },
+      tagline: text(doc.tagline, defaults.tagline),
+      descriptor: doc.descriptor?.trim() ?? defaults.descriptor,
+      footerColumns: doc.footerColumns
+        ? doc.footerColumns.map((column) => ({ title: column.title, links: links(column.links) }))
+        : defaults.footerColumns,
+      closing: {
+        title: text(doc.closing?.title, defaults.closing.title),
+        body: doc.closing?.body?.trim() ?? defaults.closing.body,
+        ctaLabel: text(doc.closing?.ctaLabel, defaults.closing.ctaLabel),
+        ctaHref: text(doc.closing?.ctaHref, defaults.closing.ctaHref),
+      },
+    };
+  }, defaults);
+});
+
+/* ---- Pages ---- */
+
+export type SitePage = {
+  slug: string;
+  title: string;
+  seo: { title?: string; fullTitle?: boolean; description?: string; hidden?: boolean };
+  layout: PageSection[];
+  updatedAt?: string;
+  /** True while showing changes that have not been published. */
+  draft?: boolean;
+};
+
+const SYSTEM_PAGES = new Set<string>(SYSTEM_PAGE_SLUGS);
+
+function toSitePage(doc: Page, draft: boolean): SitePage {
+  return {
+    slug: doc.slug,
+    title: doc.title,
+    seo: {
+      title: doc.seo?.title?.trim() || undefined,
+      fullTitle: Boolean(doc.seo?.fullTitle),
+      description: doc.seo?.description?.trim() || undefined,
+      hidden: Boolean(doc.seo?.hidden),
+    },
+    layout: doc.layout ?? [],
+    updatedAt: doc.updatedAt,
+    draft: draft && doc._status !== 'published',
+  };
+}
+
+/**
+ * One page by its address, or null. Visitors get the published page; `draft`
+ * (an editor previewing from the admin) gets the latest saved changes.
+ *
+ * A page that ships with the site is always available: if the admin has no
+ * published copy of it — the database is unreachable, or new and not yet
+ * loaded — the built-in page is shown.
+ */
+export const getPage = cache(async (slug: string, draft = false): Promise<SitePage | null> => {
+  const fallback = async () => builtInPage(slug) ?? null;
+
+  return fromCms(async (cms) => {
+    const { docs } = await cms.find({
+      collection: 'pages',
+      where: draft
+        ? { slug: { equals: slug } }
+        : { and: [{ slug: { equals: slug } }, { _status: { equals: 'published' } }] },
+      draft,
+      depth: 1,
+      limit: 1,
+    });
+    return docs[0] ? toSitePage(docs[0], draft) : fallback();
+  }, fallback);
+});
+
+/** Every published page's address and last change — for the sitemap and for pre-building pages. */
+export async function getPageIndex(): Promise<{ slug: string; updatedAt?: string; system: boolean; hidden: boolean }[]> {
+  const fallback = builtInPages.map(({ slug }) => ({ slug, system: true, hidden: false }));
+
+  return fromCms(async (cms) => {
+    const { docs } = await cms.find({
+      collection: 'pages',
+      where: { _status: { equals: 'published' } },
+      select: { slug: true, updatedAt: true, seo: { hidden: true } },
+      depth: 0,
+      pagination: false,
+    });
+    const found = docs.map((doc) => ({
+      slug: doc.slug,
+      updatedAt: doc.updatedAt as string | undefined,
+      system: SYSTEM_PAGES.has(doc.slug),
+      hidden: Boolean(doc.seo?.hidden),
+    }));
+    // The site's own pages exist whether or not the admin holds a copy of them.
+    const missing = fallback.filter((page) => !found.some((doc) => doc.slug === page.slug));
+    // The site's own pages in their usual order, then pages added since, by address.
+    const order = (slug: string) => {
+      const index = (SYSTEM_PAGE_SLUGS as readonly string[]).indexOf(slug);
+      return index === -1 ? SYSTEM_PAGE_SLUGS.length : index;
+    };
+    return [...found, ...missing].sort((a, b) => order(a.slug) - order(b.slug) || a.slug.localeCompare(b.slug));
+  }, fallback);
 }
 
 /* ---- Client quotes ---- */

@@ -9,6 +9,10 @@ business owners. This repository is the 2027 refresh, which follows David Shavzi
 PostgreSQL database. One component per section under `components/`, design tokens in
 `tailwind.config.ts`, fonts self-hosted via `next/font`, images self-hosted under `public/`.
 
+Every page of the site is built in the admin from those same sections — see
+[Pages and the page builder](#pages-and-the-page-builder) — and the admin itself wears the site's
+colours and type.
+
 ## Refresh status
 
 The refresh keeps the original site's layout, fonts, spacing and section rhythm. It changes the
@@ -22,7 +26,8 @@ palette, the header, what the home page says, and how many pages sit behind it.
 | 4. Blog | 42 posts imported at their existing addresses; editor; topics, search, RSS | Done |
 | 5. Speaking & Media, FAQ, Contact | Catalog, 15 FAQs, booking | Done; engagements are edited in the admin |
 | 6. Assessment, forms, leads | Self-scoring assessment, stored leads, pipeline board, notification email | Done |
-| 7. Launch preparation | Redirects, sitemap and structured data are in. Production database, image storage, email sender and analytics are hosting decisions still to make | In progress |
+| 7. Page builder and branded admin | Pages made of sections, edited with a live preview; Site settings for menus and contact details; a dashboard; the admin in the site's colours | Done |
+| 8. Launch preparation | Redirects, sitemap and structured data are in. Production database, image storage, email sender and analytics are hosting decisions still to make | In progress |
 
 See [Before launch](#before-launch) for what is still open.
 
@@ -88,6 +93,8 @@ Create the other accounts from **Settings → Users**.
 
 The first time the admin starts on an empty database it loads, once:
 
+- the site's eight pages, section by section, each published as it stands (`lib/pages/builtIn.ts`);
+- the site settings: contact details, header and footer menus, closing band (`lib/siteDefaults.ts`);
 - the 42 imported blog posts and their 10 topics (`payload/seed-data/blog.json`);
 - the thirteen starting speaking engagements (`lib/speaking.ts`): the three named in the deck, a
   podcast episode, the Morehouse Innovation & Entrepreneurship Center, and the eight other
@@ -96,6 +103,11 @@ The first time the admin starts on an empty database it loads, once:
 - the ten self-assessment statements and three score bands from the deck.
 
 What has been loaded is remembered, so content deleted later in the admin never comes back.
+Pages are remembered one by one, like posts: a page already loaded is never touched again, so
+nothing an editor has changed is overwritten by a later deployment.
+
+A database that predates the page builder gains the eight pages and the site settings the next time
+the site starts; nothing already in it is changed.
 
 A database loaded by the first version of the site, which had three engagements and one logo, is
 brought up to date once, the next time the site starts: those three gain their websites, logos and
@@ -116,30 +128,120 @@ placeholder API server); that scaffold should not be re-applied.
 
 ## The admin
 
-Everything David's team changes day to day lives at `/admin`.
+Everything David's team changes day to day lives at `/admin`. It opens on a **dashboard**: new
+leads, what is published and what is waiting, every page with its status, the latest leads and the
+posts edited most recently, and a short way to everything else.
 
 | Section | What it holds |
 |---|---|
+| **Website → Pages** | Every page of the site as a list of sections. See [Pages and the page builder](#pages-and-the-page-builder). |
+| **Website → Site settings** | Phone, email, scheduling and LinkedIn addresses; the header's menu, drop-down and button; the footer's tagline and link columns; the closing band shown on most pages and every post. Owners and admins only. A change shows across the whole site at once. |
 | **Blog → Blog posts** | Posts with drafts, scheduling (a future publish date), topics, featured image, excerpt and search-engine fields. Publishing or editing refreshes the site at once. |
 | **Blog → Blog front page** | The three articles that lead the blog page, in the order set here (drag to reorder), each with an optional "Feature until" day. A chosen post shows once it is published and its date has arrived; empty slots are filled with the newest posts unless that is switched off. Replaces the old "Featured" tick box on posts, whose picks were carried over on first start. |
 | **Blog → Topics** | The topic list used by the blog's filter. |
 | **Content → Speaking engagements** | Organization, talk title (optional), the organization's website, type, date, clip link, photo and logo; "Featured" and "Show on website" switches. |
 | **Content → Client quotes** | Quotes for the home page, each hidden until "Show on website" is ticked. |
 | **Content → Self-assessment** | The statements and the score bands. |
-| **Content → Media** | Uploaded images (alt text required). |
+| **Content → Images and files** | Uploaded images (description required). |
 | **Leads → Leads** and **Leads pipeline** | Every contact message, speaking inquiry and completed self-assessment, with status, pathway and private notes. The pipeline is a board with a column per status. |
-| **Settings → Users** | Accounts and roles. |
+| **Settings → People** | Accounts and roles. |
 
-**Roles:** `owner` and `admin` see everything, including leads and users. `editor` can write and
-publish content but cannot see leads or manage users. The first account created is the owner.
+**Roles:** `owner` and `admin` see everything, including leads, site settings and users. `editor`
+can write and publish pages and content but cannot see leads, change site settings or manage users.
+The first account created is the owner.
 
-**Not editable in the admin (yet):** the wording and photographs of the service pages, the FAQ, and
-the fields of the forms. Those still live in code (`app/(site)/…`, `lib/faq.ts`,
-`components/ContactForm.tsx`).
+**Still in code:** the blog page's own layout, the self-assessment page's opening, the Privacy
+Policy and Terms of Use (which must change together with what the site collects), the fields of the
+forms, and the redirects from old addresses (`next.config.ts`).
 
-Code map: collections and globals in `payload/collections/` and `payload/globals/`, access rules
-in `payload/access.ts`, the lead email in `payload/email/`, the pipeline board in `payload/views/`,
-and the site's read functions in `lib/cms.ts`.
+Code map: collections and globals in `payload/collections/` and `payload/globals/`, the kinds of
+section in `payload/blocks/`, shared field helpers in `payload/fields/`, access rules in
+`payload/access.ts`, the lead email in `payload/email/`, the dashboard and pipeline board in
+`payload/views/`, the admin's own components in `payload/components/`, and the site's read functions
+in `lib/cms.ts`.
+
+### The admin's look
+
+The admin is Payload's, dressed as The Value Track: the navy of the site's top bar and footer for
+the navigation, the brand green for buttons and the page you are on, Poppins for headings and
+labels, Open Sans for everything else, the logo on the sign-in screen and in the navigation, and
+the check mark as its icon.
+
+- `app/(payload)/custom.scss` holds all of it. Most of the work is its first block: Payload draws
+  nearly everything from one scale of greys and one of accent colours, so re-tinting those two
+  scales in navy and green carries the brand to every screen, including ones added later. The
+  colours are the ones in `tailwind.config.ts`; change them in both places.
+- `payload/components/BrandFonts.tsx` loads the two typefaces; `BrandGraphics.tsx` is the logo and
+  icon; `NavHeader.tsx` is the top of the navigation; `LoginIntro.tsx` the words on the sign-in
+  screen. They are registered under `admin.components` in `payload.config.ts`.
+- The admin is light only (`admin.theme: 'light'`), because the brand palette is.
+- After adding or renaming an admin component, run `npm run generate:importmap`.
+
+## Pages and the page builder
+
+A page is a list of **sections**, top to bottom. Each kind of section is one the site already had,
+so a page looks like the rest of the site whatever is put on it: the design lives in the section's
+component, the words, pictures and order live in the admin. Think of it as a set of matching
+building bricks rather than a blank canvas — any arrangement comes out on-brand.
+
+Editing a page (**Website → Pages**):
+
+- **Sections** are listed by their own headline. Drag one by its handle to move it; the ⋯ menu
+  duplicates or removes it; **Add Section** offers every kind, each with a small diagram.
+- **Changes save as a draft** as you type. Visitors see nothing until **Publish changes**, which
+  shows on the site at once. **Versions** keeps the last 30 saves of each page and can restore one.
+- **Preview**: the eye button opens the page beside the form, at phone, tablet or desktop width,
+  and it follows the form as you type. The arrow button opens the same preview in its own tab,
+  under a green "Preview" bar with a "Leave preview" button.
+- **Search engines** tab: the page's title and description in search results, and a switch to keep
+  the page out of search engines (and the sitemap).
+- **Address**: a new page appears at `getonthevaluetrack.com/its-address/` and in the sitemap. To
+  put it in the menus, add it under Site settings. The admin refuses an address already used by a
+  blog post or another part of the site. The eight pages the site shipped with keep their addresses
+  and cannot be deleted, because menus, other pages and search results point at them.
+
+| Section in the admin | Component | What it is |
+|---|---|---|
+| Page hero | `PageHero` | Opening of an inner page: small heading, headline, paragraph, optional button, and a photo (with pills) or a light card of key points. |
+| Home hero | `Hero` | The home page's opening: headline over a full-width photo, with the pathway cards. |
+| Text and picture | `SplitSection` | Text beside a photo, a photo with a navy panel over its lower edge, a navy panel, or a light card; optional pills, check list or list of terms; a link shown as an arrow or a button. |
+| Cards | `InfoCards`, `LinkCards` | A headline and a row of cards: plain (title and text), or linked (an icon, and the whole card leads somewhere). |
+| Process track | `ProcessSection` | Three or four numbered stations along a line. |
+| Facts strip | `Stats` | Two to four short facts, each with an icon. |
+| Questions and answers | `FaqList` | Grouped, expandable questions; also passed to search engines as FAQ data. |
+| Person profile | `FounderProfile` | A round headshot beside a name and biography. |
+| Free text | `RichTextSection` | Headings, lists, links, quotes and pictures written in the editor, set like a blog post. |
+| Solid band with columns | `ColumnsBand` | A green or navy band: headline above divided columns. |
+| Call-to-action band | `CtaBand` | A solid band with a headline and one button. |
+| Standard closing band | `ConversationBand` | The same band, worded once in Site settings and shown the same everywhere. |
+| Client quotes | `Testimonials` | The quotes ticked "Show on website"; with none, the section stays off the page. |
+| Speaking engagements | `SpeakingEngagements` | The featured row and the catalog, from Speaking engagements. |
+| Contact section | `Contact` | Booking card, contact details from Site settings, and the message form. |
+| Speaking inquiry form | `SpeakingInquiry` | A short invitation beside the speaking form. |
+
+How it is put together:
+
+- **Sections** are defined in `payload/blocks/index.ts` and drawn by
+  `components/blocks/RenderBlocks.tsx`, one component each. To add a kind of section: define it in
+  the first, draw it in the second, add its name to `payload/components/SectionLabel.tsx` and a
+  diagram to `scripts/draw-section-thumbnails.mjs` (then run that script), and run
+  `npm run generate:types`. Sections are stored with their page as one document
+  (`blocksAsJSON` in `payload.config.ts`), so a new section or field needs **no** database migration.
+- **Pictures** in a section are either one of the nine photographs that ship with the site, chosen
+  by name (`lib/builtIn.ts`), or an upload; an upload wins. **Links** are typed as an address:
+  `/contact-us/`, `#options`, or a full `https://` address, which opens in a new tab.
+- **The site reads a page** through `getPage` in `lib/cms.ts`. `components/CmsPage.tsx` draws it and
+  sets its search-engine fields; each original page's route file (`app/(site)/…/page.tsx`) only names
+  its address. Pages added in the admin are served by `app/(site)/[slug]/page.tsx`,
+  the same route that serves blog posts.
+- **The safety net still holds.** The pages the site shipped with are also in the code
+  (`lib/pages/builtIn.ts`), in exactly the form the admin stores them. That file is what is loaded
+  into the admin on first start, and what the site shows if the database cannot be reached. Once
+  loaded, the admin's copy is the one that counts — edit pages there, not in that file.
+- **Preview** uses Next.js draft mode. `/api/preview/?path=/value-building/` checks the visitor is
+  signed in to the admin, switches draft mode on and sends them to the page; anyone else is sent to
+  the published page. `components/PreviewBar.tsx` shows the bar and keeps the admin's side-by-side
+  preview in step.
 
 ## The blog
 
@@ -202,49 +304,56 @@ Every address matches the current WordPress site exactly, trailing slash include
 Page copy is the deck's own wording, checked sentence by sentence against the deck. The deck
 marks all of it "proposed, not approved", so treat it as a draft until David signs off.
 
+Home, Value Growth, Business Exit & M&A, Business Valuation, About, Speaking & Media, FAQ and
+Contact are edited in the admin under **Pages**. The blog, the self-assessment and the two legal
+pages have their own route files.
+
 The public pages are in `app/(site)/`; the admin's own pages are in `app/(payload)/`.
 
 ## Home page sections
 
-Top to bottom (`app/(site)/page.tsx`), with the deck slide each follows:
+As it ships (`lib/pages/builtIn.ts`; edited in the admin under Pages → Home), top to bottom, with
+the deck slide each follows:
 
 1. **Hero** (`Hero.tsx`, slide 7) — full-width photo with a navy overlay; "Build value. Create
    options. Exit on your terms."; two equal pathway cards, Value Growth (green) and Business Exit
    & M&A (navy); one line offering the complimentary 30-minute conversation.
 2. **Stats strip** (`Stats.tsx`) — since 2000, 25+ years, team-based, 30-minute call.
-3. **Philosophy** (`Philosophy.tsx`, slide 8) — text beside a photo, with the Buyer's Lens panel.
-4. **Where are you today?** (`EntryPoints.tsx`, slide 9) — three cards: Growing, Considering a
+3. **Philosophy** (`SplitSection.tsx`, slide 8) — text beside a photo, with the Buyer's Lens panel.
+4. **Where are you today?** (`LinkCards.tsx`, slide 9) — three cards: Growing, Considering a
    transition, Approached by a buyer.
-5. **Differentiators band** (`Differentiators.tsx`, slide 10) — solid green, three columns.
-6. **About the firm** (`AboutFirm.tsx`, slide 31) — about the firm, not David; his profile belongs
+5. **Differentiators band** (`ColumnsBand.tsx`, slide 10) — solid green, three columns.
+6. **About the firm** (`SplitSection.tsx` with `StrengthsCard.tsx`, slide 31) — about the firm, not David; his profile belongs
    on the About page.
 7. **Client quotes** (`Testimonials.tsx`, slide 11) — shows nothing until a quote is marked "Show
    on website" in the admin.
-8. **Self-assessment teaser** (`AssessmentTeaser.tsx`, slide 12).
+8. **Self-assessment teaser** (`SplitSection.tsx` with a check list, slide 12).
 9. **Contact** (`Contact.tsx` + `ContactForm.tsx`, slides 51–52) — booking link first, then a short
    form: name, company (optional), email, phone (optional), topic, message (optional).
 
-`Header.tsx` and `Footer.tsx` are in the site layout and shared by every page.
+`Header.tsx` and `Footer.tsx` are in the site layout and shared by every page; their menus and
+contact details come from Site settings in the admin.
 
 ## Inner pages and shared blocks
 
 Each inner page is a short list of shared blocks, which is what keeps the pages looking like one
-site:
+site. The same blocks are the sections the admin's page builder offers
+([Pages and the page builder](#pages-and-the-page-builder)):
 
 | Block | What it is |
 |---|---|
 | `PageHero` | Opening of every inner page: section name, headline, paragraph, optional button, and a photo (with caption pills) or a panel. Light, not solid. |
 | `InfoCards` | A headline and a row of plain cards — a title and a sentence or two each. No icons. |
 | `ProcessSection` / `ProcessTrack` | The reusable **track graphic**: numbered stations along a line, across on a wide screen and down the page on a phone. Used once per page: Value Growth (Assess → Track), Business Exit (Prepare → Close), Valuation (three-step value conversation). |
-| `SplitSection` | Text beside a photo or a panel. |
+| `SplitSection` | Text beside a photo, a panel or a card, with optional pills, check list or list of terms. |
 | `LensPanel` | Navy panel of three term-and-detail pairs ("Before you respond"). |
 | `CtaBand` / `ConversationBand` | The one solid band per page. `ConversationBand` is the standard closing call to action: the complimentary 30-minute conversation. |
-| `FaqList` | Expandable questions built on `<details>`; data in `lib/faq.ts`. |
+| `FaqList` | Expandable questions built on `<details>`; the starting questions are in `lib/faq.ts`. |
 | `SpeakingEngagements`, `SpeakingCatalog`, `EngagementCard` | Featured engagements and the filterable catalog, read from the admin. |
 | `ClipPlayer` | The play button on a card with a video shipped with the site, and the window the clip plays in. |
 | `PostCard`, `PostBody` | A post on the blog page, and the text of a post (typography under `.post-body` in `globals.css`). |
 | `LegalPage` | Layout of the Privacy Policy and Terms of Use. |
-| `ArrowLink`, `Chips`, `SectionHeading`, `StrengthsCard` | Small shared pieces. |
+| `ArrowLink`, `SmartLink`, `Chips`, `SectionHeading`, `StrengthsCard` | Small shared pieces. `SmartLink` opens a full web address in a new tab and treats anything else as a page of this site. |
 
 Each page uses one primary call to action (the conversation), a soft-blue hero, alternating white
 and soft-tint sections, and a single solid band at the end.

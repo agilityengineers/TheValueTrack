@@ -1,23 +1,15 @@
 import type { Metadata } from 'next';
-import Contact from '@/components/Contact';
-import PageHero from '@/components/PageHero';
+import CmsPage, { cmsPageMetadata } from '@/components/CmsPage';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Contact The Value Track' },
-  description: 'Schedule a complimentary 30-minute conversation.',
-  alternates: { canonical: '/contact-us/' },
-};
+// Contact (deck slides 51–52). Its sections, wording and search-engine
+// fields are edited in the admin: Pages. The page it ships with is in
+// lib/pages/builtIn.ts, and is what shows if the database cannot be reached.
 
-// Deck slides 51–52: booking first, then the short message form.
-export default function ContactPage() {
-  return (
-    <>
-      <PageHero
-        eyebrow="Contact"
-        title="Let’s start a conversation."
-        intro="Whether you want to increase business value, explore succession or discuss selling your company, we welcome a confidential conversation. Schedule a complimentary 30-minute introductory call."
-      />
-      <Contact showIntro={false} />
-    </>
-  );
+// Refresh from the admin at most every five minutes; publishing there also refreshes it at once.
+export const revalidate = 300;
+
+export const generateMetadata = (): Promise<Metadata> => cmsPageMetadata('contact-us');
+
+export default function Page() {
+  return <CmsPage slug="contact-us" />;
 }

@@ -2,23 +2,32 @@ import { getTestimonials } from '@/lib/cms';
 import { eyebrowOnDark } from '@/lib/styles';
 import { QuoteIcon } from './icons';
 
-// Deck slide 11. Client quotes are managed in the admin (Client quotes) and
+// Deck slide 11. Client quotes are managed in the admin (Client quotes; the
+// headline is the page's own "Client quotes" section) and
 // the section renders nothing until one is marked "Show on website", so no
 // unapproved endorsement is ever published.
 // `preview` shows every quote regardless — used only by /preview/client-quotes/.
-export default async function Testimonials({ preview = false }: { preview?: boolean }) {
+export default async function Testimonials({
+  preview = false,
+  title = 'What owners value about working with us',
+  id = 'testimonials-heading',
+}: {
+  preview?: boolean;
+  title?: string;
+  id?: string;
+}) {
   const visible = await getTestimonials(preview);
   if (visible.length === 0) return null;
 
   return (
-    <section aria-labelledby="testimonials-heading" className="on-dark bg-navy text-white">
+    <section aria-labelledby={id} className="on-dark bg-navy text-white">
       <div className="mx-auto max-w-shell px-6 py-[84px]">
         <h2
-          id="testimonials-heading"
+          id={id}
           data-reveal
           className="mx-auto mb-12 max-w-[720px] text-balance text-center font-display text-h2 text-white"
         >
-          What owners value about working with us
+          {title}
         </h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-7">
           {visible.map(({ id, pathway, quote, attribution, company }) => (

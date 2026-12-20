@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { btnOnDark } from '@/lib/styles';
+import SmartLink from './SmartLink';
 
 const TONES = {
   navy: 'bg-navy',
@@ -8,6 +8,7 @@ const TONES = {
 
 // The one solid band on an inner page: a closing headline and a single button.
 // Green by default so it stays distinct from the navy footer directly below it.
+// Edited in the admin as a "Call-to-action band" section.
 export default function CtaBand({
   id,
   title,
@@ -17,9 +18,9 @@ export default function CtaBand({
 }: {
   id: string;
   title: string;
-  body?: string;
-  /** `external` opens another site in a new tab. */
-  cta: { label: string; href: string; external?: boolean };
+  body?: string | null;
+  /** A full web address opens in a new tab. */
+  cta?: { label: string; href: string };
   tone?: keyof typeof TONES;
 }) {
   return (
@@ -34,15 +35,10 @@ export default function CtaBand({
           </h2>
           {body && <p className="mt-4 text-[17px] leading-[1.75] text-white/90">{body}</p>}
         </div>
-        {cta.external ? (
-          <a href={cta.href} target="_blank" rel="noopener" className={`shrink-0 ${btnOnDark}`}>
+        {cta && (
+          <SmartLink href={cta.href} className={`shrink-0 ${btnOnDark}`}>
             {cta.label}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        ) : (
-          <Link href={cta.href} className={`shrink-0 ${btnOnDark}`}>
-            {cta.label}
-          </Link>
+          </SmartLink>
         )}
       </div>
     </section>

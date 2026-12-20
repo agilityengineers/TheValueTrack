@@ -1,18 +1,18 @@
-import Image, { type StaticImageData } from 'next/image';
-import Link from 'next/link';
+import Image from 'next/image';
+import { blurProps, type ResolvedImage } from '@/lib/images';
 import { btnPrimary, eyebrow as eyebrowClass } from '@/lib/styles';
 import Chips from './Chips';
+import SmartLink from './SmartLink';
 
 type Cta = { label: string; href: string };
 
 type PageHeroProps = {
-  eyebrow: string;
+  eyebrow?: string | null;
   title: string;
-  intro: string;
+  intro?: string | null;
   cta?: Cta;
   /** Photo beside the text. */
-  image?: StaticImageData;
-  imageAlt?: string;
+  image?: ResolvedImage;
   /** Tall crop for portrait photographs. */
   portrait?: boolean;
   /** Short phrases shown in a strip under the photo. */
@@ -24,18 +24,10 @@ type PageHeroProps = {
 // The opening block of every inner page: section name, headline, one
 // paragraph, an optional button, and a photo or panel beside them.
 // Light by design — solid navy and green are kept for emphasis lower down.
-export default function PageHero({
-  eyebrow,
-  title,
-  intro,
-  cta,
-  image,
-  imageAlt = '',
-  portrait = false,
-  chips,
-  aside,
-}: PageHeroProps) {
+// Edited in the admin as a "Page hero" section.
+export default function PageHero({ eyebrow, title, intro, cta, image, portrait = false, chips, aside }: PageHeroProps) {
   const hasSecondColumn = Boolean(image || aside);
+  const hasChips = Boolean(chips?.length);
 
   return (
     <section className="border-b border-line bg-navy-tint">
@@ -45,15 +37,15 @@ export default function PageHero({
         }`}
       >
         <div>
-          <p className={`mb-5 ${eyebrowClass}`}>{eyebrow}</p>
-          <h1 className="mb-6 max-w-[860px] text-balance font-display text-[clamp(32px,4.4vw,48px)] font-bold leading-[1.12] tracking-[-0.01em] text-ink">
+          {eyebrow && <p className={`mb-5 ${eyebrowClass}`}>{eyebrow}</p>}
+          <h1 className="max-w-[860px] text-balance font-display text-[clamp(32px,4.4vw,48px)] font-bold leading-[1.12] tracking-[-0.01em] text-ink">
             {title}
           </h1>
-          <p className="max-w-[640px] text-[18px] leading-[1.75]">{intro}</p>
+          {intro && <p className="mt-6 max-w-[640px] text-[18px] leading-[1.75]">{intro}</p>}
           {cta && (
-            <Link href={cta.href} className={`mt-9 ${btnPrimary}`}>
+            <SmartLink href={cta.href} className={`mt-9 ${btnPrimary}`}>
               {cta.label}
-            </Link>
+            </SmartLink>
           )}
         </div>
 
@@ -61,22 +53,22 @@ export default function PageHero({
           <figure className={portrait ? 'mx-auto w-full max-w-[420px] desk:mr-0' : ''}>
             <div
               className={`relative overflow-hidden ${portrait ? 'aspect-[4/5]' : 'aspect-[3/2]'} ${
-                chips ? 'rounded-t' : 'rounded'
+                hasChips ? 'rounded-t' : 'rounded'
               }`}
             >
               <Image
-                src={image}
-                alt={imageAlt}
+                src={image.src}
+                alt={image.alt}
                 fill
                 priority
-                placeholder="blur"
+                {...blurProps(image)}
                 sizes="(min-width: 981px) 560px, 100vw"
                 className={portrait ? 'object-cover object-top' : 'object-cover'}
               />
             </div>
-            {chips && (
+            {hasChips && (
               <figcaption className="rounded-b border border-t-0 border-line bg-white px-5 py-4">
-                <Chips items={chips} />
+                <Chips items={chips ?? []} />
               </figcaption>
             )}
           </figure>

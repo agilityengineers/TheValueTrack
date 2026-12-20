@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    pages: Page;
     posts: Post;
     topics: Topic;
     engagements: Engagement;
@@ -81,6 +82,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     topics: TopicsSelect<false> | TopicsSelect<true>;
     engagements: EngagementsSelect<false> | EngagementsSelect<true>;
@@ -98,11 +100,13 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'site-settings': SiteSetting;
     'blog-front-page': BlogFrontPage;
     assessment: Assessment;
     'seed-state': SeedState;
   };
   globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'blog-front-page': BlogFrontPageSelect<false> | BlogFrontPageSelect<true>;
     assessment: AssessmentSelect<false> | AssessmentSelect<true>;
     'seed-state': SeedStateSelect<false> | SeedStateSelect<true>;
@@ -134,6 +138,760 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Every page of the site, built from sections. Open a page to change its words, pictures and the order of its sections; changes are saved as a draft and go live when you press Publish.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  /**
+   * The page’s name in this admin and, unless set otherwise below, in search results.
+   */
+  title: string;
+  layout?:
+    | (
+        | PageHeroBlock
+        | HomeHeroBlock
+        | SplitBlock
+        | CardsBlock
+        | ProcessBlock
+        | StatsBlock
+        | FaqBlock
+        | FounderBlock
+        | RichTextBlock
+        | BandBlock
+        | CtaBlock
+        | ConversationBlock
+        | TestimonialsBlock
+        | EngagementsBlock
+        | ContactBlock
+        | InquiryBlock
+      )[]
+    | null;
+  seo?: {
+    /**
+     * Left blank, the page’s title is used. About 60 characters shows in full.
+     */
+    title?: string | null;
+    /**
+     * Unticked, “ | The Value Track” is added after the title.
+     */
+    fullTitle?: boolean | null;
+    /**
+     * One or two sentences. About 155 characters shows in full.
+     */
+    description?: string | null;
+    hidden?: boolean | null;
+  };
+  /**
+   * getonthevaluetrack.com/address/. Left blank, it is made from the title. The addresses of the site’s original pages are fixed, so existing links and search results keep working.
+   */
+  slug: string;
+  system?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeroBlock".
+ */
+export interface PageHeroBlock {
+  eyebrow?: string | null;
+  title: string;
+  intro?: string | null;
+  /**
+   * Optional.
+   */
+  cta?: {
+    label?: string | null;
+    /**
+     * A page on this site (/contact-us/), a place on the same page (#options), or a full web address (https://…). Full addresses open in a new tab.
+     */
+    href?: string | null;
+  };
+  media?: ('none' | 'photo' | 'card') | null;
+  image?: {
+    /**
+     * One of the photographs that ship with the site.
+     */
+    builtIn?:
+      | (
+          | 'hero'
+          | 'advisoryTeam'
+          | 'ownersInConversation'
+          | 'leadershipTeam'
+          | 'ownerReflecting'
+          | 'ownerAdvisorReview'
+          | 'davidHeadshot'
+          | 'davidSpeaking'
+          | 'davidSpeakingHeadshot'
+        )
+      | null;
+    /**
+     * An uploaded picture is used in place of the site photograph.
+     */
+    upload?: (number | null) | Media;
+    /**
+     * What the picture shows, read aloud to visitors who cannot see it. Left blank, an uploaded picture uses its own description.
+     */
+    alt?: string | null;
+  };
+  /**
+   * Tick for a portrait: it is shown taller and narrower.
+   */
+  portrait?: boolean | null;
+  /**
+   * Optional. Two or three short phrases shown as pills, for example “Full sale”, “Partial sale”.
+   */
+  chips?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  panel?: {
+    title?: string | null;
+    items?:
+      | {
+          term: string;
+          detail?: string | null;
+          /**
+           * Shown on the light card only.
+           */
+          icon?:
+            | (
+                | 'chart'
+                | 'award'
+                | 'users'
+                | 'calendar'
+                | 'trendingUp'
+                | 'compass'
+                | 'inboundOffer'
+                | 'briefcase'
+                | 'eye'
+                | 'target'
+                | 'check'
+                | 'phone'
+                | 'mail'
+              )
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero';
+}
+/**
+ * Photos, logos and documents uploaded for use on the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * A short description of what the image shows. Read aloud to visitors who cannot see it.
+   */
+  alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeHeroBlock".
+ */
+export interface HomeHeroBlock {
+  /**
+   * Left blank, the firm’s tagline is used.
+   */
+  eyebrow?: string | null;
+  /**
+   * Short sentences work best: each one is kept whole on a line where it fits.
+   */
+  headline: string;
+  intro?: string | null;
+  image?: {
+    /**
+     * One of the photographs that ship with the site.
+     */
+    builtIn?:
+      | (
+          | 'hero'
+          | 'advisoryTeam'
+          | 'ownersInConversation'
+          | 'leadershipTeam'
+          | 'ownerReflecting'
+          | 'ownerAdvisorReview'
+          | 'davidHeadshot'
+          | 'davidSpeaking'
+          | 'davidSpeakingHeadshot'
+        )
+      | null;
+    /**
+     * An uploaded picture is used in place of the site photograph.
+     */
+    upload?: (number | null) | Media;
+    /**
+     * What the picture shows, read aloud to visitors who cannot see it. Left blank, an uploaded picture uses its own description.
+     */
+    alt?: string | null;
+  };
+  pathways?:
+    | {
+        title: string;
+        tone?: ('green' | 'navy') | null;
+        copy?: string | null;
+        cta: {
+          label: string;
+          /**
+           * A page on this site (/contact-us/), a place on the same page (#options), or a full web address (https://…). Full addresses open in a new tab.
+           */
+          href: string;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * For example: “Start with a”
+   */
+  footnoteLead?: string | null;
+  footnote?: {
+    label?: string | null;
+    /**
+     * A page on this site (/contact-us/), a place on the same page (#options), or a full web address (https://…). Full addresses open in a new tab.
+     */
+    href?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homeHero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SplitBlock".
+ */
+export interface SplitBlock {
+  /**
+   * The short line in green capitals above the headline.
+   */
+  eyebrow?: string | null;
+  title: string;
+  body?: string | null;
+  /**
+   * Optional. Two or three short phrases shown as pills, for example “Full sale”, “Partial sale”.
+   */
+  chips?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  checklist?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  details?:
+    | {
+        term: string;
+        detail?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional.
+   */
+  cta?: {
+    label?: string | null;
+    /**
+     * A page on this site (/contact-us/), a place on the same page (#options), or a full web address (https://…). Full addresses open in a new tab.
+     */
+    href?: string | null;
+  };
+  ctaStyle?: ('arrow' | 'button') | null;
+  media?: ('photo' | 'photoPanel' | 'panel' | 'card') | null;
+  mediaSide?: ('right' | 'left') | null;
+  image?: {
+    /**
+     * One of the photographs that ship with the site.
+     */
+    builtIn?:
+      | (
+          | 'hero'
+          | 'advisoryTeam'
+          | 'ownersInConversation'
+          | 'leadershipTeam'
+          | 'ownerReflecting'
+          | 'ownerAdvisorReview'
+          | 'davidHeadshot'
+          | 'davidSpeaking'
+          | 'davidSpeakingHeadshot'
+        )
+      | null;
+    /**
+     * An uploaded picture is used in place of the site photograph.
+     */
+    upload?: (number | null) | Media;
+    /**
+     * What the picture shows, read aloud to visitors who cannot see it. Left blank, an uploaded picture uses its own description.
+     */
+    alt?: string | null;
+  };
+  panel?: {
+    title?: string | null;
+    items?:
+      | {
+          term: string;
+          detail?: string | null;
+          /**
+           * Shown on the light card only.
+           */
+          icon?:
+            | (
+                | 'chart'
+                | 'award'
+                | 'users'
+                | 'calendar'
+                | 'trendingUp'
+                | 'compass'
+                | 'inboundOffer'
+                | 'briefcase'
+                | 'eye'
+                | 'target'
+                | 'check'
+                | 'phone'
+                | 'mail'
+              )
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Alternate white and soft tints down the page.
+   */
+  background?: ('white' | 'green' | 'blue') | null;
+  /**
+   * Optional. A short name other pages can link straight to: “options” makes /this-page/#options.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'split';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardsBlock".
+ */
+export interface CardsBlock {
+  /**
+   * The short line in green capitals above the headline.
+   */
+  eyebrow?: string | null;
+  title: string;
+  sub?: string | null;
+  style?: ('plain' | 'linked') | null;
+  /**
+   * Three or four cards fill a row.
+   */
+  cards: {
+    title: string;
+    copy?: string | null;
+    icon?:
+      | (
+          | 'chart'
+          | 'award'
+          | 'users'
+          | 'calendar'
+          | 'trendingUp'
+          | 'compass'
+          | 'inboundOffer'
+          | 'briefcase'
+          | 'eye'
+          | 'target'
+          | 'check'
+          | 'phone'
+          | 'mail'
+        )
+      | null;
+    /**
+     * A page on this site, for example /value-building/ or /sell-your-business/#options.
+     */
+    href?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Optional.
+   */
+  cta?: {
+    label?: string | null;
+    /**
+     * A page on this site (/contact-us/), a place on the same page (#options), or a full web address (https://…). Full addresses open in a new tab.
+     */
+    href?: string | null;
+  };
+  /**
+   * Alternate white and soft tints down the page.
+   */
+  background?: ('white' | 'green' | 'blue') | null;
+  /**
+   * Optional. A short name other pages can link straight to: “options” makes /this-page/#options.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessBlock".
+ */
+export interface ProcessBlock {
+  /**
+   * The short line in green capitals above the headline.
+   */
+  eyebrow?: string | null;
+  title: string;
+  sub?: string | null;
+  /**
+   * Three or four numbered stations along a line. Best used once on a page.
+   */
+  steps: {
+    title: string;
+    copy?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Alternate white and soft tints down the page.
+   */
+  background?: ('white' | 'green' | 'blue') | null;
+  /**
+   * Optional. A short name other pages can link straight to: “options” makes /this-page/#options.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'process';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock".
+ */
+export interface StatsBlock {
+  items: {
+    /**
+     * Small capitals, above.
+     */
+    label: string;
+    /**
+     * Large, below.
+     */
+    value: string;
+    icon?:
+      | (
+          | 'chart'
+          | 'award'
+          | 'users'
+          | 'calendar'
+          | 'trendingUp'
+          | 'compass'
+          | 'inboundOffer'
+          | 'briefcase'
+          | 'eye'
+          | 'target'
+          | 'check'
+          | 'phone'
+          | 'mail'
+        )
+      | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'stats';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock".
+ */
+export interface FaqBlock {
+  /**
+   * Questions open with a click. They are also passed to search engines as an FAQ.
+   */
+  groups: {
+    title: string;
+    /**
+     * Optional, for links straight to this group.
+     */
+    anchor?: string | null;
+    items: {
+      question: string;
+      answer: string;
+      id?: string | null;
+    }[];
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FounderBlock".
+ */
+export interface FounderBlock {
+  eyebrow?: string | null;
+  name: string;
+  bio: string;
+  image?: {
+    /**
+     * One of the photographs that ship with the site.
+     */
+    builtIn?:
+      | (
+          | 'hero'
+          | 'advisoryTeam'
+          | 'ownersInConversation'
+          | 'leadershipTeam'
+          | 'ownerReflecting'
+          | 'ownerAdvisorReview'
+          | 'davidHeadshot'
+          | 'davidSpeaking'
+          | 'davidSpeakingHeadshot'
+        )
+      | null;
+    /**
+     * An uploaded picture is used in place of the site photograph.
+     */
+    upload?: (number | null) | Media;
+    /**
+     * What the picture shows, read aloud to visitors who cannot see it. Left blank, an uploaded picture uses its own description.
+     */
+    alt?: string | null;
+  };
+  /**
+   * Optional.
+   */
+  cta?: {
+    label?: string | null;
+    /**
+     * A page on this site (/contact-us/), a place on the same page (#options), or a full web address (https://…). Full addresses open in a new tab.
+     */
+    href?: string | null;
+  };
+  /**
+   * Optional. Links to the LinkedIn address in Site settings. Left blank, no LinkedIn link is shown.
+   */
+  linkedinLabel?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'founder';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextBlock".
+ */
+export interface RichTextBlock {
+  eyebrow?: string | null;
+  /**
+   * Optional.
+   */
+  title?: string | null;
+  /**
+   * Headings, lists, links, quotes and pictures, styled like a blog post.
+   */
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Alternate white and soft tints down the page.
+   */
+  background?: ('white' | 'green' | 'blue') | null;
+  /**
+   * Optional. A short name other pages can link straight to: “options” makes /this-page/#options.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'richText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BandBlock".
+ */
+export interface BandBlock {
+  title: string;
+  intro?: string | null;
+  columns: {
+    title: string;
+    copy?: string | null;
+    id?: string | null;
+  }[];
+  tone?: ('green' | 'navy') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'band';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBlock".
+ */
+export interface CtaBlock {
+  title: string;
+  body?: string | null;
+  cta: {
+    label: string;
+    /**
+     * A page on this site (/contact-us/), a place on the same page (#options), or a full web address (https://…). Full addresses open in a new tab.
+     */
+    href: string;
+  };
+  tone?: ('green' | 'navy') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ConversationBlock".
+ */
+export interface ConversationBlock {
+  /**
+   * Leave blank. The closing band — the complimentary conversation — is worded once, under Site settings → Closing band, and shown the same on every page. Fill this in only to say something different here.
+   */
+  title?: string | null;
+  body?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'conversation';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsBlock".
+ */
+export interface TestimonialsBlock {
+  /**
+   * Shows the quotes ticked “Show on website” under Client quotes. With none ticked, the whole section stays off the page.
+   */
+  title: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'testimonials';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EngagementsBlock".
+ */
+export interface EngagementsBlock {
+  featuredEyebrow?: string | null;
+  featuredTitle: string;
+  featuredSub?: string | null;
+  catalogEyebrow?: string | null;
+  catalogTitle: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'engagements';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock".
+ */
+export interface ContactBlock {
+  eyebrow?: string | null;
+  title?: string | null;
+  intro?: string | null;
+  /**
+   * The button opens the scheduling address in Site settings.
+   */
+  booking?: {
+    title?: string | null;
+    meta?: string | null;
+    body?: string | null;
+    buttonLabel?: string | null;
+  };
+  /**
+   * The phone, email and LinkedIn lines come from Site settings.
+   */
+  formTitle?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contact';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InquiryBlock".
+ */
+export interface InquiryBlock {
+  /**
+   * The short line in green capitals above the headline.
+   */
+  eyebrow?: string | null;
+  title: string;
+  body?: string | null;
+  formTitle?: string | null;
+  /**
+   * Optional. A short name other pages can link straight to: “options” makes /this-page/#options.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'inquiry';
 }
 /**
  * David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived. The three articles at the top of the blog page are chosen under Blog front page.
@@ -195,58 +953,6 @@ export interface Post {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * Photos, logos and documents uploaded for use on the site.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  /**
-   * A short description of what the image shows. Read aloud to visitors who cannot see it.
-   */
-  alt: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -434,6 +1140,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
         relationTo: 'posts';
         value: number | Post;
       } | null)
@@ -502,6 +1212,416 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  layout?:
+    | T
+    | {
+        hero?: T | PageHeroBlockSelect<T>;
+        homeHero?: T | HomeHeroBlockSelect<T>;
+        split?: T | SplitBlockSelect<T>;
+        cards?: T | CardsBlockSelect<T>;
+        process?: T | ProcessBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        faq?: T | FaqBlockSelect<T>;
+        founder?: T | FounderBlockSelect<T>;
+        richText?: T | RichTextBlockSelect<T>;
+        band?: T | BandBlockSelect<T>;
+        cta?: T | CtaBlockSelect<T>;
+        conversation?: T | ConversationBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        engagements?: T | EngagementsBlockSelect<T>;
+        contact?: T | ContactBlockSelect<T>;
+        inquiry?: T | InquiryBlockSelect<T>;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        fullTitle?: T;
+        description?: T;
+        hidden?: T;
+      };
+  slug?: T;
+  system?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeroBlock_select".
+ */
+export interface PageHeroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  cta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  media?: T;
+  image?:
+    | T
+    | {
+        builtIn?: T;
+        upload?: T;
+        alt?: T;
+      };
+  portrait?: T;
+  chips?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  panel?:
+    | T
+    | {
+        title?: T;
+        items?:
+          | T
+          | {
+              term?: T;
+              detail?: T;
+              icon?: T;
+              id?: T;
+            };
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomeHeroBlock_select".
+ */
+export interface HomeHeroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  headline?: T;
+  intro?: T;
+  image?:
+    | T
+    | {
+        builtIn?: T;
+        upload?: T;
+        alt?: T;
+      };
+  pathways?:
+    | T
+    | {
+        title?: T;
+        tone?: T;
+        copy?: T;
+        cta?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        id?: T;
+      };
+  footnoteLead?: T;
+  footnote?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SplitBlock_select".
+ */
+export interface SplitBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  body?: T;
+  chips?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  checklist?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  details?:
+    | T
+    | {
+        term?: T;
+        detail?: T;
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  ctaStyle?: T;
+  media?: T;
+  mediaSide?: T;
+  image?:
+    | T
+    | {
+        builtIn?: T;
+        upload?: T;
+        alt?: T;
+      };
+  panel?:
+    | T
+    | {
+        title?: T;
+        items?:
+          | T
+          | {
+              term?: T;
+              detail?: T;
+              icon?: T;
+              id?: T;
+            };
+      };
+  background?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardsBlock_select".
+ */
+export interface CardsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  sub?: T;
+  style?: T;
+  cards?:
+    | T
+    | {
+        title?: T;
+        copy?: T;
+        icon?: T;
+        href?: T;
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  background?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessBlock_select".
+ */
+export interface ProcessBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  sub?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        copy?: T;
+        id?: T;
+      };
+  background?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock_select".
+ */
+export interface StatsBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        icon?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock_select".
+ */
+export interface FaqBlockSelect<T extends boolean = true> {
+  groups?:
+    | T
+    | {
+        title?: T;
+        anchor?: T;
+        items?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FounderBlock_select".
+ */
+export interface FounderBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  name?: T;
+  bio?: T;
+  image?:
+    | T
+    | {
+        builtIn?: T;
+        upload?: T;
+        alt?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  linkedinLabel?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichTextBlock_select".
+ */
+export interface RichTextBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  content?: T;
+  background?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BandBlock_select".
+ */
+export interface BandBlockSelect<T extends boolean = true> {
+  title?: T;
+  intro?: T;
+  columns?:
+    | T
+    | {
+        title?: T;
+        copy?: T;
+        id?: T;
+      };
+  tone?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBlock_select".
+ */
+export interface CtaBlockSelect<T extends boolean = true> {
+  title?: T;
+  body?: T;
+  cta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  tone?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ConversationBlock_select".
+ */
+export interface ConversationBlockSelect<T extends boolean = true> {
+  title?: T;
+  body?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsBlock_select".
+ */
+export interface TestimonialsBlockSelect<T extends boolean = true> {
+  title?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EngagementsBlock_select".
+ */
+export interface EngagementsBlockSelect<T extends boolean = true> {
+  featuredEyebrow?: T;
+  featuredTitle?: T;
+  featuredSub?: T;
+  catalogEyebrow?: T;
+  catalogTitle?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock_select".
+ */
+export interface ContactBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  booking?:
+    | T
+    | {
+        title?: T;
+        meta?: T;
+        body?: T;
+        buttonLabel?: T;
+      };
+  formTitle?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InquiryBlock_select".
+ */
+export interface InquiryBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  body?: T;
+  formTitle?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -727,6 +1847,89 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Contact details, the menus at the top and bottom of every page, and the closing band. A change here shows across the whole site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * As it should be shown: (770) 329-5224
+   */
+  phone: string;
+  email: string;
+  /**
+   * The Calendly page for the complimentary 30-minute conversation.
+   */
+  booking: string;
+  linkedin?: string | null;
+  /**
+   * For example: David Shavzin on LinkedIn
+   */
+  linkedinLabel?: string | null;
+  primaryNav?:
+    | {
+        label: string;
+        /**
+         * A page on this site (/about-us/) or a full web address, which opens in a new tab.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  resourcesLabel?: string | null;
+  /**
+   * Remove every link to take the drop-down out of the header.
+   */
+  resourcesNav?:
+    | {
+        label: string;
+        /**
+         * A page on this site (/about-us/) or a full web address, which opens in a new tab.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  headerCta: {
+    label: string;
+    href: string;
+  };
+  /**
+   * Also the small heading over the home page’s headline.
+   */
+  tagline: string;
+  descriptor?: string | null;
+  /**
+   * Up to three columns of links. The “Get in Touch” column is filled in from the contact details.
+   */
+  footerColumns?:
+    | {
+        title: string;
+        links?:
+          | {
+              label: string;
+              /**
+               * A page on this site (/about-us/) or a full web address, which opens in a new tab.
+               */
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  closing: {
+    title: string;
+    body?: string | null;
+    ctaLabel: string;
+    ctaHref: string;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * The three articles that lead the blog page, in this order. Drag a row by its handle to reorder it. A post appears here once it is published and its date has arrived.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -802,8 +2005,76 @@ export interface SeedState {
   testimonials?: boolean | null;
   assessment?: boolean | null;
   frontPage?: boolean | null;
+  pageSlugs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  siteSettings?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  phone?: T;
+  email?: T;
+  booking?: T;
+  linkedin?: T;
+  linkedinLabel?: T;
+  primaryNav?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  resourcesLabel?: T;
+  resourcesNav?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  headerCta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  tagline?: T;
+  descriptor?: T;
+  footerColumns?:
+    | T
+    | {
+        title?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  closing?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        ctaLabel?: T;
+        ctaHref?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -857,6 +2128,8 @@ export interface SeedStateSelect<T extends boolean = true> {
   testimonials?: T;
   assessment?: T;
   frontPage?: T;
+  pageSlugs?: T;
+  siteSettings?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

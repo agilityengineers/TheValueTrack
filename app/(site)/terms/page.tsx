@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { type LegalSection } from '@/components/LegalPage';
 import { LEGAL_ENTITY, LEGAL_LAST_UPDATED } from '@/lib/legal';
-import { email, phone, routes } from '@/lib/site';
+import { getSiteSettings } from '@/lib/cms';
+import { routes } from '@/lib/site';
+import { contactLinks, type ContactLinks } from '@/lib/siteDefaults';
 
 export const metadata: Metadata = {
   title: 'Terms of Use',
@@ -12,7 +14,8 @@ export const metadata: Metadata = {
 
 // DRAFT: to be reviewed by David and his attorney before launch. In particular
 // the governing-law section and any disclosures his practice is required to make.
-const SECTIONS: LegalSection[] = [
+// The phone number, email and outside addresses are the current ones from the admin (Site settings).
+const sections = ({ email, phone }: ContactLinks): LegalSection[] => [
   {
     heading: 'Agreement to these terms',
     body: (
@@ -195,13 +198,15 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const contact = contactLinks(await getSiteSettings());
+
   return (
     <LegalPage
       title="Terms of Use"
       intro="The terms that apply when you use this website."
       lastUpdated={LEGAL_LAST_UPDATED}
-      sections={SECTIONS}
+      sections={sections(contact)}
     />
   );
 }

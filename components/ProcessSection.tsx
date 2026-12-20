@@ -8,8 +8,10 @@ const BACKGROUNDS = {
 } as const;
 
 // A headline followed by the track graphic.
+// Edited in the admin as a "Process track" section.
 export default function ProcessSection({
   id,
+  anchor,
   eyebrow,
   title,
   sub,
@@ -19,9 +21,11 @@ export default function ProcessSection({
   children,
 }: {
   id: string;
-  eyebrow: string;
+  /** Optional in-page anchor. */
+  anchor?: string;
+  eyebrow?: string | null;
   title: string;
-  sub?: string;
+  sub?: string | null;
   steps: { title: string; copy?: string }[];
   /** Accessible name for the list of steps. */
   label: string;
@@ -30,7 +34,7 @@ export default function ProcessSection({
   children?: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={`${BACKGROUNDS[background]} py-24`}>
+    <section id={anchor} aria-labelledby={id} className={`${BACKGROUNDS[background]} py-24`}>
       <div className="mx-auto max-w-shell px-6">
         <SectionHeading id={id} eyebrow={eyebrow} title={title} sub={sub} />
         <ProcessTrack steps={steps} label={label} />

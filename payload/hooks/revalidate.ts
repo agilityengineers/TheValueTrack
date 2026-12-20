@@ -16,3 +16,13 @@ export function revalidatePaths(req: PayloadRequest | undefined, paths: string[]
     }
   }
 }
+
+/** Refreshes every public page: for changes to what they all share (menus, contact details). */
+export function revalidateSite(req: PayloadRequest | undefined) {
+  if (req?.context?.disableRevalidate) return;
+  try {
+    revalidatePath('/', 'layout');
+  } catch {
+    // Not in a request context — nothing to refresh.
+  }
+}

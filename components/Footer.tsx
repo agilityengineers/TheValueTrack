@@ -1,40 +1,38 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { email, images, links, phone, routes, tagline } from '@/lib/site';
+import { images, routes } from '@/lib/site';
+import { isExternal, telHref, type NavLink, type SiteSettingsData } from '@/lib/siteDefaults';
 import { ExternalLinkIcon, LinkedInIcon } from './icons';
-
-// Deck slide 53. Columns follow the header navigation.
-const SERVICE_LINKS = [
-  { label: 'Value Growth', href: routes.valueGrowth },
-  { label: 'Business Exit & M&A', href: routes.businessExit },
-  { label: 'Business Valuation', href: routes.valuation },
-];
-
-const COMPANY_LINKS = [
-  { label: 'About', href: routes.about },
-  { label: 'Speaking & Media', href: routes.speaking },
-  { label: 'Contact', href: routes.contact },
-];
-
-const RESOURCE_LINKS = [
-  { label: 'Blog', href: routes.blog },
-  { label: 'FAQ', href: routes.faq },
-  { label: 'Self-Assessment', href: routes.assessment },
-];
 
 const FOOTER_LINK_CLASS = 'text-footer-text transition-colors hover:text-white';
 const HEADING_CLASS = 'mb-5 font-display text-base font-semibold text-white';
 
-function LinkColumn({ title, items }: { title: string; items: { label: string; href: string }[] }) {
+// Deck slide 53. The tagline, the link columns and the contact details are
+// edited in the admin (Site settings); "Get in Touch" is built from the contact
+// details so they are stated once.
+function LinkColumn({ title, items }: { title: string; items: NavLink[] }) {
   return (
     <nav aria-label={title}>
       <h2 className={HEADING_CLASS}>{title}</h2>
       <ul className="flex flex-col gap-3 text-[14.5px]">
         {items.map(({ label, href }) => (
           <li key={label}>
-            <Link href={href} className={FOOTER_LINK_CLASS}>
-              {label}
-            </Link>
+            {isExternal(href) ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener"
+                className={`inline-flex items-center gap-1.5 ${FOOTER_LINK_CLASS}`}
+              >
+                {label}
+                <ExternalLinkIcon size={12} />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ) : (
+              <Link href={href} className={FOOTER_LINK_CLASS}>
+                {label}
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -42,10 +40,22 @@ function LinkColumn({ title, items }: { title: string; items: { label: string; h
   );
 }
 
-export default function Footer() {
+// The grid gives the brand column and "Get in Touch" a little more room than the link columns.
+const GRID = {
+  0: 'desk:grid-cols-[1.5fr_1.2fr]',
+  1: 'desk:grid-cols-[1.5fr_1fr_1.2fr]',
+  2: 'desk:grid-cols-[1.5fr_1fr_1fr_1.2fr]',
+  3: 'desk:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]',
+} as const;
+
+export default function Footer({ settings }: { settings: SiteSettingsData }) {
+  const columns = settings.footerColumns.filter((column) => column.links.length > 0).slice(0, 3);
+
   return (
     <footer className="on-dark bg-navy text-footer-text print:hidden">
-      <div className="mx-auto grid max-w-shell gap-x-10 gap-y-11 px-6 pb-11 pt-[70px] sm:grid-cols-2 desk:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
+      <div
+        className={`mx-auto grid max-w-shell gap-x-10 gap-y-11 px-6 pb-11 pt-[70px] sm:grid-cols-2 ${GRID[columns.length as 0 | 1 | 2 | 3]}`}
+      >
         <div className="sm:col-span-2 desk:col-span-1">
           <Link href={routes.home} aria-label="The Value Track — home" className="inline-block">
             <Image
@@ -55,63 +65,41 @@ export default function Footer() {
             />
           </Link>
           <p className="mt-5 font-display text-[16px] font-semibold leading-snug text-white">
-            {tagline}
+            {settings.tagline}
           </p>
-          <p className="mb-[22px] mt-2 text-[14.5px] leading-[1.7]">Value Growth and Exit Advisory</p>
-          <a
-            href={links.linkedin}
-            target="_blank"
-            rel="noopener"
-            aria-label="David Shavzin on LinkedIn (opens in a new tab)"
-            className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-[250ms] hover:bg-brand"
-          >
-            <LinkedInIcon size={16} />
-          </a>
+          {settings.descriptor && <p className="mt-2 text-[14.5px] leading-[1.7]">{settings.descriptor}</p>}
+          {settings.linkedin && (
+            <a
+              href={settings.linkedin}
+              target="_blank"
+              rel="noopener"
+              aria-label={`${settings.linkedinLabel} (opens in a new tab)`}
+              className="mt-[22px] inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-[250ms] hover:bg-brand"
+            >
+              <LinkedInIcon size={16} />
+            </a>
+          )}
         </div>
 
-        <LinkColumn title="Services" items={SERVICE_LINKS} />
-        <LinkColumn title="Company" items={COMPANY_LINKS} />
-
-        <nav aria-label="Resources">
-          <h2 className={HEADING_CLASS}>Resources</h2>
-          <ul className="flex flex-col gap-3 text-[14.5px]">
-            {RESOURCE_LINKS.map(({ label, href }) => (
-              <li key={label}>
-                <Link href={href} className={FOOTER_LINK_CLASS}>
-                  {label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <a
-                href={links.insights}
-                target="_blank"
-                rel="noopener"
-                className={`inline-flex items-center gap-1.5 ${FOOTER_LINK_CLASS}`}
-              >
-                Insights
-                <ExternalLinkIcon size={12} />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
+        {columns.map((column) => (
+          <LinkColumn key={column.title} title={column.title} items={column.links} />
+        ))}
 
         <div>
           <h2 className={HEADING_CLASS}>Get in Touch</h2>
           <ul className="flex flex-col gap-3 text-[14.5px]">
             <li>
-              <a href={phone.href} className={FOOTER_LINK_CLASS}>
-                {phone.display}
+              <a href={telHref(settings.phone)} className={FOOTER_LINK_CLASS}>
+                {settings.phone}
               </a>
             </li>
             <li>
-              <a href={email.href} className={`break-all ${FOOTER_LINK_CLASS}`}>
-                {email.display}
+              <a href={`mailto:${settings.email}`} className={`break-all ${FOOTER_LINK_CLASS}`}>
+                {settings.email}
               </a>
             </li>
             <li>
-              <a href={links.booking} target="_blank" rel="noopener" className={FOOTER_LINK_CLASS}>
+              <a href={settings.booking} target="_blank" rel="noopener" className={FOOTER_LINK_CLASS}>
                 Schedule a conversation
                 <span className="sr-only"> (opens Calendly in a new tab)</span>
               </a>

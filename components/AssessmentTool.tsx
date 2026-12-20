@@ -31,9 +31,14 @@ type Answer = boolean | null;
 export default function AssessmentTool({
   statements,
   bands,
+  phoneNumber = phone.display,
+  bookingAddress = links.booking,
 }: {
   statements: string[];
   bands: AssessmentBand[];
+  /** The firm's phone number and scheduling address: the current ones from the admin's Site settings. */
+  phoneNumber?: string;
+  bookingAddress?: string;
 }) {
   const TOTAL = statements.length;
   const [step, setStep] = useState<Step>('details');
@@ -86,7 +91,7 @@ export default function AssessmentTool({
       showStep('result');
     } catch {
       setSubmitError(
-        `Something went wrong recording your answers. Please try again, or call us at ${phone.display}.`,
+        `Something went wrong recording your answers. Please try again, or call us at ${phoneNumber}.`,
       );
     } finally {
       setSending(false);
@@ -100,7 +105,7 @@ export default function AssessmentTool({
     showStep('statements');
   }
 
-  const bookingUrl = `${links.booking}?name=${encodeURIComponent(contact.name.trim())}&email=${encodeURIComponent(contact.email.trim())}`;
+  const bookingUrl = `${bookingAddress}?name=${encodeURIComponent(contact.name.trim())}&email=${encodeURIComponent(contact.email.trim())}`;
 
   return (
     <section aria-label="Self-assessment" className="bg-white py-20 print:py-0">
@@ -375,7 +380,7 @@ export default function AssessmentTool({
                   month: 'long',
                   day: 'numeric',
                 })}
-                . The Value Track · {phone.display} · getonthevaluetrack.com
+                . The Value Track · {phoneNumber} · getonthevaluetrack.com
               </p>
             </div>
           )}

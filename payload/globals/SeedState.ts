@@ -22,5 +22,8 @@ export const SeedState: GlobalConfig = {
     { name: 'assessment', type: 'checkbox', defaultValue: false },
     // The posts ticked "Featured" before the Blog front page screen existed, copied into it.
     { name: 'frontPage', type: 'checkbox', defaultValue: false },
+    // The site's original pages already loaded, by address — tracked one by one, like the posts.
+    { name: 'pageSlugs', type: 'json' },
+    { name: 'siteSettings', type: 'checkbox', defaultValue: false },
   ],
 };

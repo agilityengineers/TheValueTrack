@@ -1,59 +1,52 @@
-import { email, links, phone } from '@/lib/site';
-import { btnPrimary, eyebrow, h2 } from '@/lib/styles';
+import type { SiteSettingsData } from '@/lib/siteDefaults';
+import { telHref } from '@/lib/siteDefaults';
+import { btnPrimary, eyebrow as eyebrowClass, h2 } from '@/lib/styles';
 import ContactForm from './ContactForm';
 import { ExternalLinkIcon, LinkedInIcon, MailIcon, PhoneIcon } from './icons';
 
-const INFO_ROWS = [
-  { icon: PhoneIcon, label: 'Call', value: phone.display, href: phone.href, external: false },
-  { icon: MailIcon, label: 'Email', value: email.display, href: email.href, external: false },
-  {
-    icon: LinkedInIcon,
-    label: 'Connect',
-    value: 'David Shavzin on LinkedIn',
-    href: links.linkedin,
-    external: true,
-  },
-];
+export type ContactContent = {
+  /** Left empty on the Contact page, where the page hero carries the headline. */
+  eyebrow?: string | null;
+  title?: string | null;
+  intro?: string | null;
+  booking: { title: string; meta?: string | null; body?: string | null; buttonLabel: string };
+  formTitle: string;
+};
 
 // Deck slides 51–52. Booking comes first, the short form second.
-// `showIntro` is off on the Contact page, where the page hero carries the
-// headline instead.
-export default function Contact({ showIntro = true }: { showIntro?: boolean }) {
+// The wording is the page's "Contact section" in the admin; the phone, email,
+// LinkedIn and scheduling addresses come from Site settings.
+export default function Contact({ content, settings }: { content: ContactContent; settings: SiteSettingsData }) {
+  const { eyebrow, title, intro, booking, formTitle } = content;
+  const rows = [
+    { icon: PhoneIcon, label: 'Call', value: settings.phone, href: telHref(settings.phone), external: false },
+    { icon: MailIcon, label: 'Email', value: settings.email, href: `mailto:${settings.email}`, external: false },
+    ...(settings.linkedin
+      ? [{ icon: LinkedInIcon, label: 'Connect', value: settings.linkedinLabel, href: settings.linkedin, external: true }]
+      : []),
+  ];
+
   return (
     <section id="contact" aria-label="Contact" className="bg-white py-24">
       <div className="mx-auto grid max-w-shell grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-start gap-14 px-6">
         <div data-reveal>
-          {showIntro && (
-            <>
-              <p className={`mb-[18px] ${eyebrow}`}>Contact Us</p>
-              <h2 className={`mb-[18px] ${h2}`}>Let’s start a conversation.</h2>
-              <p className="mb-8 max-w-[480px] text-[17px] leading-[1.8]">
-                Whether you want to increase business value, explore succession or discuss selling
-                your company, we welcome a confidential conversation.
-              </p>
-            </>
-          )}
+          {eyebrow && <p className={`mb-[18px] ${eyebrowClass}`}>{eyebrow}</p>}
+          {title && <h2 className={`mb-[18px] ${h2}`}>{title}</h2>}
+          {intro && <p className="mb-8 max-w-[480px] text-[17px] leading-[1.8]">{intro}</p>}
 
           <div className="mb-9 max-w-[480px] rounded-md border border-line bg-white px-8 py-7 shadow-form">
-            <h3 className="font-display text-[19px] font-semibold leading-snug text-ink">
-              Complimentary introductory conversation
-            </h3>
-            <p className="mb-5 mt-1 text-[15px] font-semibold text-brand">30 minutes • Confidential</p>
-            <p className="mb-6 text-[15.5px] leading-[1.7]">
-              Choose an available date and time through our scheduling partner.
-            </p>
-            <a href={links.booking} target="_blank" rel="noopener" className={btnPrimary}>
-              View Available Times
+            <h3 className="font-display text-[19px] font-semibold leading-snug text-ink">{booking.title}</h3>
+            {booking.meta && <p className="mt-1 text-[15px] font-semibold text-brand">{booking.meta}</p>}
+            {booking.body && <p className="mt-5 text-[15.5px] leading-[1.7]">{booking.body}</p>}
+            <a href={settings.booking} target="_blank" rel="noopener" className={`mt-6 ${btnPrimary}`}>
+              {booking.buttonLabel}
               <ExternalLinkIcon size={14} />
               <span className="sr-only">(opens Calendly in a new tab)</span>
             </a>
           </div>
 
-          {INFO_ROWS.map(({ icon: Icon, label, value, href, external }, index) => (
-            <div
-              key={label}
-              className={`flex items-center gap-4 ${index < INFO_ROWS.length - 1 ? 'mb-5' : ''}`}
-            >
+          {rows.map(({ icon: Icon, label, value, href, external }, index) => (
+            <div key={label} className={`flex items-center gap-4 ${index < rows.length - 1 ? 'mb-5' : ''}`}>
               <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-brand-tint text-brand">
                 <Icon size={21} />
               </div>
@@ -74,10 +67,8 @@ export default function Contact({ showIntro = true }: { showIntro?: boolean }) {
         </div>
 
         <div data-reveal className="rounded-md border border-line bg-white px-8 py-9 shadow-form sm:px-9 sm:py-10">
-          <h3 className="mb-6 font-display text-[22px] font-semibold text-ink">
-            Prefer to send a message?
-          </h3>
-          <ContactForm />
+          <h3 className="mb-6 font-display text-[22px] font-semibold text-ink">{formTitle}</h3>
+          <ContactForm phoneNumber={settings.phone} />
         </div>
       </div>
     </section>

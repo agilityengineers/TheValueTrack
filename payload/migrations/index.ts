@@ -1,6 +1,7 @@
 import * as migration_20261217_151314_initial from './20261217_151314_initial';
 import * as migration_20261217_205020_speaking_engagement_links from './20261217_205020_speaking_engagement_links';
 import * as migration_20261220_001728_blog_front_page from './20261220_001728_blog_front_page';
+import * as migration_20261220_164212_pages_and_site_settings from './20261220_164212_pages_and_site_settings';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261220_001728_blog_front_page.up,
     down: migration_20261220_001728_blog_front_page.down,
-    name: '20261220_001728_blog_front_page'
+    name: '20261220_001728_blog_front_page',
+  },
+  {
+    up: migration_20261220_164212_pages_and_site_settings.up,
+    down: migration_20261220_164212_pages_and_site_settings.down,
+    name: '20261220_164212_pages_and_site_settings'
   },
 ];

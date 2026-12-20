@@ -4,8 +4,8 @@ import Link from 'next/link';
 import CtaBand from '@/components/CtaBand';
 import PageHero from '@/components/PageHero';
 import PostCard from '@/components/PostCard';
-import { getFeaturedPosts, getPosts, getTopics, POSTS_PER_PAGE } from '@/lib/cms';
-import { links, routes } from '@/lib/site';
+import { getFeaturedPosts, getPosts, getSiteSettings, getTopics, POSTS_PER_PAGE } from '@/lib/cms';
+import { routes } from '@/lib/site';
 import { eyebrow as eyebrowClass, h2 } from '@/lib/styles';
 
 // The blog (deck slides 45–47): David's own writing. The three articles chosen on the
@@ -227,7 +227,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         id="stay-heading"
         title="Stay on The Value Track."
         body="Practical ideas on business value, ownership transitions and the decisions that shape your future."
-        cta={{ label: 'Follow on LinkedIn', href: links.linkedin, external: true }}
+        cta={{ label: 'Follow on LinkedIn', href: (await getSiteSettings()).linkedin }}
       />
     </>
   );

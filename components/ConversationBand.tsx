@@ -1,16 +1,27 @@
-import { routes } from '@/lib/site';
+import { getSiteSettings } from '@/lib/cms';
 import CtaBand from './CtaBand';
 
 // The standard closing band: the firm's one primary call to action, the
-// complimentary 30-minute conversation. Headline from deck slide 51; the
-// supporting line is the deck's own FAQ answer to "How do I get started?".
-export default function ConversationBand() {
+// complimentary 30-minute conversation. Worded once in the admin (Site settings
+// → Closing band) and shown the same on every page and blog post; a page can
+// say something different by filling in its own headline or supporting line.
+export default async function ConversationBand({
+  id = 'conversation-heading',
+  title,
+  body,
+}: {
+  id?: string;
+  title?: string | null;
+  body?: string | null;
+}) {
+  const { closing } = await getSiteSettings();
+
   return (
     <CtaBand
-      id="conversation-heading"
-      title="Let’s start a conversation."
-      body="Begin with a complimentary, confidential 30-minute conversation to discuss your goals, circumstances and potential next steps, without pressure."
-      cta={{ label: 'Schedule a Conversation', href: routes.contact }}
+      id={id}
+      title={title?.trim() || closing.title}
+      body={body?.trim() || closing.body}
+      cta={{ label: closing.ctaLabel, href: closing.ctaHref }}
     />
   );
 }

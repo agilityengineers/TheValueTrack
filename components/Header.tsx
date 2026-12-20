@@ -4,7 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { images, links, phone, primaryNav, resourcesNav, routes } from '@/lib/site';
+import { images, routes } from '@/lib/site';
+import { isExternal, telHref, type NavLink, type SiteSettingsData } from '@/lib/siteDefaults';
 import { btnPrimarySmall } from '@/lib/styles';
 import {
   BurgerIcon,
@@ -22,11 +23,11 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname === href.replace(/\/$/, '');
 }
 
-function ResourcesMenu({ pathname }: { pathname: string }) {
+function ResourcesMenu({ pathname, label, items }: { pathname: string; label: string; items: NavLink[] }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const hasCurrent = resourcesNav.some((item) => !item.external && isCurrent(pathname, item.href));
+  const hasCurrent = items.some((item) => !isExternal(item.href) && isCurrent(pathname, item.href));
 
   useEffect(() => {
     if (!open) return;
@@ -71,16 +72,16 @@ function ResourcesMenu({ pathname }: { pathname: string }) {
           hasCurrent ? 'border-brand text-brand' : 'text-ink'
         }`}
       >
-        Resources
+        {label}
         <ChevronDownIcon className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         // The top padding bridges the gap so the pointer can travel to the menu.
         <div id="resources-menu" className="absolute right-0 top-full z-10 w-[210px] pt-3">
           <ul className="overflow-hidden rounded border border-line bg-white py-2 shadow-menu">
-            {resourcesNav.map((item) => (
+            {items.map((item) => (
               <li key={item.label}>
-                {item.external ? (
+                {isExternal(item.href) ? (
                   <a
                     href={item.href}
                     target="_blank"
@@ -110,7 +111,16 @@ function ResourcesMenu({ pathname }: { pathname: string }) {
   );
 }
 
-export default function Header() {
+// The phone number, the two menus and the button are edited in the admin (Site settings).
+export default function Header({
+  settings,
+}: {
+  settings: Pick<
+    SiteSettingsData,
+    'phone' | 'linkedin' | 'linkedinLabel' | 'primaryNav' | 'resourcesLabel' | 'resourcesNav' | 'headerCta'
+  >;
+}) {
+  const { primaryNav, resourcesNav, resourcesLabel, headerCta } = settings;
   const pathname = usePathname() ?? '/';
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -135,25 +145,27 @@ export default function Header() {
       <div className="on-dark bg-navy-dark text-[13.5px] text-navy-light print:hidden">
         <div className="mx-auto flex min-h-[44px] max-w-shell items-center justify-between gap-4 px-6">
           <a
-            href={phone.href}
+            href={telHref(settings.phone)}
             className="inline-flex items-center gap-[9px] py-1.5 font-semibold tracking-[0.02em] text-white hover:text-brand-light"
           >
             <PhoneIcon className="text-brand-light" />
-            {phone.display}
+            {settings.phone}
           </a>
           <div className="inline-flex items-center gap-5 py-1.5">
             <Link href={routes.contact} className="font-semibold tracking-[0.02em] hover:text-white">
               Contact
             </Link>
-            <a
-              href={links.linkedin}
-              target="_blank"
-              rel="noopener"
-              aria-label="David Shavzin on LinkedIn (opens in a new tab)"
-              className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-[250ms] hover:bg-brand"
-            >
-              <LinkedInIcon />
-            </a>
+            {settings.linkedin && (
+              <a
+                href={settings.linkedin}
+                target="_blank"
+                rel="noopener"
+                aria-label={`${settings.linkedinLabel} (opens in a new tab)`}
+                className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-[250ms] hover:bg-brand"
+              >
+                <LinkedInIcon />
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -185,11 +197,11 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
-            <ResourcesMenu pathname={pathname} />
+            {resourcesNav.length > 0 && <ResourcesMenu pathname={pathname} label={resourcesLabel} items={resourcesNav} />}
           </nav>
           <div className="flex shrink-0 items-center gap-3">
-            <Link href={routes.contact} className={`${btnPrimarySmall} hidden sm:inline-flex`}>
-              Schedule a Conversation
+            <Link href={headerCta.href} className={`${btnPrimarySmall} hidden sm:inline-flex`}>
+              {headerCta.label}
             </Link>
             <button
               type="button"
@@ -222,11 +234,13 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
-            <p className="bg-navy-tint px-6 pb-2 pt-4 text-[12px] uppercase tracking-[0.18em] text-muted">
-              Resources
-            </p>
+            {resourcesNav.length > 0 && (
+              <p className="bg-navy-tint px-6 pb-2 pt-4 text-[12px] uppercase tracking-[0.18em] text-muted">
+                {resourcesLabel}
+              </p>
+            )}
             {resourcesNav.map((item) =>
-              item.external ? (
+              isExternal(item.href) ? (
                 <a
                   key={item.label}
                   href={item.href}
@@ -252,11 +266,11 @@ export default function Header() {
               ),
             )}
             <Link
-              href={routes.contact}
+              href={headerCta.href}
               onClick={closeMenu}
               className="on-dark block bg-brand px-6 py-4 text-[13.5px] uppercase tracking-[0.12em] text-white"
             >
-              Schedule a Conversation
+              {headerCta.label}
             </Link>
           </nav>
         )}
