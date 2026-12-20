@@ -46,6 +46,10 @@ const email = process.env.SMTP_HOST
 export default buildConfig({
   admin: {
     user: Users.slug,
+    // Fixed light theme avoids Payload's inline <script> inside <head>, which
+    // collides with Replit's preview proxy script during React 19 hydration.
+    theme: 'light',
+    suppressHydrationWarning: true,
     importMap: {
       baseDir: path.resolve(dirname),
     },
