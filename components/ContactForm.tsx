@@ -108,6 +108,7 @@ export default function ContactForm({
             type="text"
             tabIndex={-1}
             autoComplete="off"
+            data-lpignore="true"
             value={website}
             onChange={(event) => setWebsite(event.target.value)}
           />
@@ -121,6 +122,7 @@ export default function ContactForm({
             name="name"
             type="text"
             autoComplete="name"
+            data-lpignore="true"
             required
             value={form.name}
             onChange={setField('name')}
@@ -139,6 +141,7 @@ export default function ContactForm({
             name="company"
             type="text"
             autoComplete="organization"
+            data-lpignore="true"
             value={form.company}
             onChange={setField('company')}
             className={INPUT_CLASS}
@@ -153,6 +156,7 @@ export default function ContactForm({
             name="email"
             type="email"
             autoComplete="email"
+            data-lpignore="true"
             required
             placeholder="you@company.com"
             value={form.email}
@@ -172,6 +176,7 @@ export default function ContactForm({
             name="phone"
             type="tel"
             autoComplete="tel"
+            data-lpignore="true"
             value={form.phone}
             onChange={setField('phone')}
             className={INPUT_CLASS}
@@ -187,6 +192,7 @@ export default function ContactForm({
                 id="contact-event-date"
                 name="eventDate"
                 type="text"
+                data-lpignore="true"
                 placeholder="For example, March 2027"
                 value={form.eventDate}
                 onChange={setField('eventDate')}
@@ -248,6 +254,9 @@ export default function ContactForm({
             id="contact-message"
             name="message"
             rows={4}
+            data-gramm="false"
+            data-gramm_editor="false"
+            data-enable-grammarly="false"
             value={form.message}
             onChange={setField('message')}
             className={`${INPUT_CLASS} resize-y`}

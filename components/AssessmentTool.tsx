@@ -125,6 +125,7 @@ export default function AssessmentTool({
                   type="text"
                   tabIndex={-1}
                   autoComplete="off"
+                  data-lpignore="true"
                   value={website}
                   onChange={(event) => setWebsite(event.target.value)}
                 />
@@ -147,6 +148,7 @@ export default function AssessmentTool({
                     name="name"
                     type="text"
                     autoComplete="name"
+                    data-lpignore="true"
                     required
                     value={contact.name}
                     onChange={(event) => {
@@ -172,6 +174,7 @@ export default function AssessmentTool({
                     name="email"
                     type="email"
                     autoComplete="email"
+                    data-lpignore="true"
                     required
                     placeholder="you@company.com"
                     value={contact.email}

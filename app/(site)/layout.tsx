@@ -50,8 +50,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${poppins.variable} ${openSans.variable}`}
       // In-page links scroll smoothly (globals.css); moving between pages stays instant.
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
-      <body className="bg-white font-sans text-body antialiased">
+      <body className="bg-white font-sans text-body antialiased" suppressHydrationWarning>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[70] focus:bg-white focus:px-4 focus:py-2 focus:text-ink"
