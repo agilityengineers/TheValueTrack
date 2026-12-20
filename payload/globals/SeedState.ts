@@ -20,5 +20,7 @@ export const SeedState: GlobalConfig = {
     { name: 'engagementMedia', type: 'checkbox', defaultValue: false },
     { name: 'testimonials', type: 'checkbox', defaultValue: false },
     { name: 'assessment', type: 'checkbox', defaultValue: false },
+    // The posts ticked "Featured" before the Blog front page screen existed, copied into it.
+    { name: 'frontPage', type: 'checkbox', defaultValue: false },
   ],
 };

@@ -120,7 +120,8 @@ Everything David's team changes day to day lives at `/admin`.
 
 | Section | What it holds |
 |---|---|
-| **Blog → Blog posts** | Posts with drafts, scheduling (a future publish date), featured flag, topics, featured image, excerpt and search-engine fields. Publishing or editing refreshes the site at once. |
+| **Blog → Blog posts** | Posts with drafts, scheduling (a future publish date), topics, featured image, excerpt and search-engine fields. Publishing or editing refreshes the site at once. |
+| **Blog → Blog front page** | The three articles that lead the blog page, in the order set here (drag to reorder), each with an optional "Feature until" day. A chosen post shows once it is published and its date has arrived; empty slots are filled with the newest posts unless that is switched off. Replaces the old "Featured" tick box on posts, whose picks were carried over on first start. |
 | **Blog → Topics** | The topic list used by the blog's filter. |
 | **Content → Speaking engagements** | Organization, talk title (optional), the organization's website, type, date, clip link, photo and logo; "Featured" and "Show on website" switches. |
 | **Content → Client quotes** | Quotes for the home page, each hidden until "Show on website" is ticked. |
@@ -144,7 +145,7 @@ and the site's read functions in `lib/cms.ts`.
 
 - **Addresses are unchanged.** Posts live at the top level (`/your-company-is-losing-value/`), as
   on the WordPress site — not under `/blog/`. `app/(site)/[slug]/page.tsx` serves them.
-- **`/blog/`** shows the featured posts, then every post latest-first with a topic filter
+- **`/blog/`** shows the three articles chosen on Blog front page, then every other post latest-first with a topic filter
   (`?topic=`), a full-text search (`?q=`) and "Load more" (`?show=`).
 - **`/feed/`** is the RSS feed at the address the old site used; **`/sitemap.xml`** lists every
   page and post.

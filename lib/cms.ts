@@ -378,12 +378,12 @@ export type PostQuery = {
   /** Search words; a post must contain all of them. */
   q?: string;
   limit?: number;
-  /** Leave out featured posts (they are shown separately above the list). */
-  withoutFeatured?: boolean;
+  /** Posts to leave out, by address: the featured ones, shown separately above the list. */
+  excludeSlugs?: string[];
 };
 
 /** Published posts, newest first. */
-export async function getPosts({ topic, q, limit = POSTS_PER_PAGE, withoutFeatured }: PostQuery = {}): Promise<{
+export async function getPosts({ topic, q, limit = POSTS_PER_PAGE, excludeSlugs = [] }: PostQuery = {}): Promise<{
   posts: SitePostSummary[];
   total: number;
 }> {
@@ -399,7 +399,7 @@ export async function getPosts({ topic, q, limit = POSTS_PER_PAGE, withoutFeatur
       }
       // One condition per word, so every word must appear somewhere in the post.
       for (const word of words) where.push({ searchText: { like: word } });
-      if (withoutFeatured) where.push({ featured: { not_equals: true } });
+      if (excludeSlugs.length) where.push({ slug: { not_in: excludeSlugs } });
 
       const result = await cms.find({
         collection: 'posts',
@@ -416,7 +416,7 @@ export async function getPosts({ topic, q, limit = POSTS_PER_PAGE, withoutFeatur
       if (!blog) return { posts: [], total: 0 };
       const matches = blog.posts
         .filter((post) => !topic || post.topics.includes(topic))
-        .filter((post) => !withoutFeatured || !post.featured)
+        .filter((post) => !excludeSlugs.includes(post.slug))
         .filter((post) => {
           if (!words.length) return true;
           const text = `${post.title}\n${post.excerpt}\n${richTextToPlain(post.content)}`.toLowerCase();
@@ -428,28 +428,64 @@ export async function getPosts({ topic, q, limit = POSTS_PER_PAGE, withoutFeatur
   );
 }
 
-/** The posts marked "Featured" in the admin — the three most recent. */
+/** "2026-12-20" for a moment, in the site's own time zone. */
+const dayInAtlanta = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(iso));
+
+/**
+ * The articles that lead the blog page: those chosen on the admin's Blog front page
+ * screen, in its order, then — when "Fill empty slots" is on — the newest posts.
+ * A chosen post is skipped while it is unpublished or scheduled, and once the day
+ * set in "Feature until" has passed.
+ */
 export async function getFeaturedPosts(limit = 3): Promise<SitePostSummary[]> {
   return fromCms(
     async (cms) => {
-      const result = await cms.find({
-        collection: 'posts',
-        where: { and: [...published(), { featured: { equals: true } }] },
-        sort: '-publishedAt',
-        select: SUMMARY_FIELDS,
-        depth: 1,
-        limit,
-      });
-      return result.docs.map(toSummary);
+      const front = await cms.findGlobal({ slug: 'blog-front-page', depth: 0 });
+      const today = dayInAtlanta(new Date().toISOString());
+      const ids = (front.slots ?? [])
+        .filter((slot) => !slot.pinUntil || dayInAtlanta(slot.pinUntil) >= today)
+        .map((slot) => (slot.post && typeof slot.post === 'object' ? slot.post.id : slot.post))
+        .filter((id): id is number => id != null)
+        .slice(0, limit);
+
+      const chosen = ids.length
+        ? (
+            await cms.find({
+              collection: 'posts',
+              where: { and: [...published(), { id: { in: ids } }] },
+              select: SUMMARY_FIELDS,
+              depth: 1,
+              limit: ids.length,
+            })
+          ).docs.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+        : [];
+
+      const fillWithNewest = front.fillWithNewest ?? true;
+      const missing = limit - chosen.length;
+      const newest =
+        fillWithNewest && missing > 0
+          ? (
+              await cms.find({
+                collection: 'posts',
+                where: { and: [...published(), ...(chosen.length ? [{ id: { not_in: chosen.map((post) => post.id) } }] : [])] },
+                sort: '-publishedAt',
+                select: SUMMARY_FIELDS,
+                depth: 1,
+                limit: missing,
+              })
+            ).docs
+          : [];
+
+      return [...chosen, ...newest].map(toSummary);
     },
     async () => {
+      // Without the admin: the imported posts marked featured, then the newest.
       const blog = await loadBlogSnapshot();
       if (!blog) return [];
-      return blog.posts
-        .filter((post) => post.featured)
-        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-        .slice(0, limit)
-        .map((post) => snapshotSummary(post, blog));
+      const newestFirst = [...blog.posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+      const chosen = newestFirst.filter((post) => post.featured).slice(0, limit);
+      const rest = newestFirst.filter((post) => !chosen.includes(post)).slice(0, limit - chosen.length);
+      return [...chosen, ...rest].map((post) => snapshotSummary(post, blog));
     },
   );
 }

@@ -15,6 +15,7 @@ import { Testimonials } from './payload/collections/Testimonials';
 import { Topics } from './payload/collections/Topics';
 import { Users } from './payload/collections/Users';
 import { Assessment } from './payload/globals/Assessment';
+import { BlogFrontPage } from './payload/globals/BlogFrontPage';
 import { SeedState } from './payload/globals/SeedState';
 import { runStartup } from './payload/startup';
 
@@ -61,7 +62,7 @@ export default buildConfig({
     },
   },
   collections: [Posts, Topics, Engagements, Testimonials, Media, Leads, Users],
-  globals: [Assessment, SeedState],
+  globals: [BlogFrontPage, Assessment, SeedState],
   // The writing toolbar stays in view above the text, like a word processor. Headings
   // start at the second level because a page's title is its one top-level heading.
   editor: lexicalEditor({
