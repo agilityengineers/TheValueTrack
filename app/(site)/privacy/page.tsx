@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage, { type LegalSection } from '@/components/LegalPage';
 import { LEGAL_ENTITY, LEGAL_LAST_UPDATED } from '@/lib/legal';
-import { email, links, phone, routes } from '@/lib/site';
+import { getSiteSettings } from '@/lib/cms';
+import { links as outsideLinks, routes } from '@/lib/site';
+import { contactLinks, type ContactLinks } from '@/lib/siteDefaults';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -14,7 +16,8 @@ export const metadata: Metadata = {
 // collecting anything new — analytics, a newsletter signup, advertising tools —
 // update this page in the same change.
 // DRAFT: to be reviewed by David and his attorney before launch.
-const SECTIONS: LegalSection[] = [
+// The phone number, email and outside addresses are the current ones from the admin (Site settings).
+const sections = ({ email, links, phone }: ContactLinks): LegalSection[] => [
   {
     heading: 'Who we are',
     body: (
@@ -215,7 +218,7 @@ const SECTIONS: LegalSection[] = [
           LinkedIn
         </a>{' '}
         and our{' '}
-        <a href={links.insights} target="_blank" rel="noopener">
+        <a href={outsideLinks.insights} target="_blank" rel="noopener">
           Insights
         </a>{' '}
         articles, which are published on a separate platform. Their privacy practices are their
@@ -262,13 +265,15 @@ const SECTIONS: LegalSection[] = [
   },
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const contact = contactLinks(await getSiteSettings());
+
   return (
     <LegalPage
       title="Privacy Policy"
       intro="What we collect through this website, how we use it, and the choices you have."
       lastUpdated={LEGAL_LAST_UPDATED}
-      sections={SECTIONS}
+      sections={sections(contact)}
     />
   );
 }

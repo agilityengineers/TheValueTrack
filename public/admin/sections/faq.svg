@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320" role="img">
+<rect x="0" y="0" width="480" height="320" rx="0" fill="#fff" />
+<rect x="80" y="50" width="210" height="14" rx="7" fill="#1C2B52" />
+<rect x="80" y="92" width="320" height="2" rx="1" fill="#D3DAE6" />
+<rect x="80" y="112" width="116.39999999999999" height="10" rx="5" fill="#1C2B52" />
+<circle cx="386" cy="117" r="13" fill="#EFF5F0"/>
+<path d="M380 114 l6 6 l6 -6" fill="none" stroke="#115E30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="80" y="142" width="320" height="2" rx="1" fill="#D3DAE6" />
+<rect x="80" y="162" width="156.4" height="10" rx="5" fill="#1C2B52" />
+<circle cx="386" cy="167" r="13" fill="#EFF5F0"/>
+<path d="M380 164 l6 6 l6 -6" fill="none" stroke="#115E30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="80" y="192" width="320" height="2" rx="1" fill="#D3DAE6" />
+<rect x="80" y="212" width="116.4" height="10" rx="5" fill="#1C2B52" />
+<circle cx="386" cy="217" r="13" fill="#EFF5F0"/>
+<path d="M380 214 l6 6 l6 -6" fill="none" stroke="#115E30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="80" y="242" width="320" height="2" rx="1" fill="#D3DAE6" />
+<rect x="80" y="262" width="156.4" height="10" rx="5" fill="#1C2B52" />
+<circle cx="386" cy="267" r="13" fill="#EFF5F0"/>
+<path d="M380 264 l6 6 l6 -6" fill="none" stroke="#115E30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="80" y="292" width="320" height="2" rx="1" fill="#D3DAE6" />
+</svg>

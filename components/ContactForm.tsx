@@ -24,7 +24,14 @@ type FieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 // `mode="speaking"` turns this into the speaking inquiry form: the topic is
 // fixed to "Speaking" and the topic picker gives way to an event date and a
 // format.
-export default function ContactForm({ mode = 'general' }: { mode?: 'general' | 'speaking' }) {
+export default function ContactForm({
+  mode = 'general',
+  phoneNumber = phone.display,
+}: {
+  mode?: 'general' | 'speaking';
+  /** The number offered if sending fails: the current one from the admin's Site settings. */
+  phoneNumber?: string;
+}) {
   const speaking = mode === 'speaking';
   const emptyForm: ContactFields = speaking ? { ...EMPTY_CONTACT, topic: 'Speaking' } : EMPTY_CONTACT;
   const [form, setForm] = useState<ContactFields>(emptyForm);
@@ -64,7 +71,7 @@ export default function ContactForm({ mode = 'general' }: { mode?: 'general' | '
       setErrors({});
     } catch {
       setSubmitError(
-        `Something went wrong sending your message. Please try again, or call us at ${phone.display}.`,
+        `Something went wrong sending your message. Please try again, or call us at ${phoneNumber}.`,
       );
     } finally {
       setSending(false);

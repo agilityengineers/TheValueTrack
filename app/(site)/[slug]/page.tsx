@@ -3,23 +3,32 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ArrowLink from '@/components/ArrowLink';
+import CmsPage, { cmsPageMetadata } from '@/components/CmsPage';
 import ConversationBand from '@/components/ConversationBand';
 import PostBody from '@/components/PostBody';
 import PostCard, { formatPostDate } from '@/components/PostCard';
-import { getPost, getPostIndex, getRelatedPosts } from '@/lib/cms';
+import { SYSTEM_PAGE_SLUGS } from '@/lib/builtIn';
+import { getPageIndex, getPost, getPostIndex, getRelatedPosts } from '@/lib/cms';
 import { images, routes, siteUrl } from '@/lib/site';
 import { eyebrow as eyebrowClass, h2 } from '@/lib/styles';
 
-// A blog post. Posts live at the top level of the address
-// (getonthevaluetrack.com/your-company-is-losing-value/), exactly where the
-// previous site had them, so every existing link and search result keeps working.
+// A blog post — or a page added in the admin. Both live at the top level of the
+// address. Posts are there (getonthevaluetrack.com/your-company-is-losing-value/)
+// because that is exactly where the previous site had them, so every existing
+// link and search result keeps working; a new page made under Pages takes the
+// address it is given. The admin stops the two from sharing one.
+//
+// The pages the site ships with have route files of their own and never reach
+// this one.
+const SYSTEM_PAGES = new Set<string>(SYSTEM_PAGE_SLUGS);
 
 // Pages are built ahead of time and refreshed from the admin at most every five
 // minutes; publishing or editing a post there refreshes its page at once.
 export const revalidate = 300;
 
 export async function generateStaticParams() {
-  return (await getPostIndex()).map(({ slug }) => ({ slug }));
+  const [posts, pages] = await Promise.all([getPostIndex(), getPageIndex()]);
+  return [...posts, ...pages.filter((page) => !page.system)].map(({ slug }) => ({ slug }));
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -27,7 +36,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug);
-  if (!post) return {};
+  if (!post) return SYSTEM_PAGES.has(slug) ? {} : cmsPageMetadata(slug);
   const description = post.seoDescription ?? post.excerpt;
   return {
     title: post.seoTitle ?? post.title,
@@ -49,7 +58,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
   const post = await getPost(slug);
-  if (!post) notFound();
+  if (!post) {
+    // Not a post: a page from the admin, or nothing. ("/home/" is not an address; the home page is "/".)
+    if (SYSTEM_PAGES.has(slug)) notFound();
+    return <CmsPage slug={slug} />;
+  }
 
   const related = await getRelatedPosts(post);
   const { image } = post;

@@ -1,15 +1,22 @@
-import type { FaqGroup } from '@/lib/faq';
 import { h2 } from '@/lib/styles';
 import { ChevronDownIcon } from './icons';
 
+export type FaqGroup = {
+  /** Optional in-page anchor for links straight to the group. */
+  id?: string | null;
+  title: string;
+  items: { question: string; answer: string }[];
+};
+
 // Expandable questions, grouped. Built on <details>, so each one opens with a
 // click, a tap or the keyboard and needs no script.
+// Edited in the admin as a "Questions and answers" section.
 export default function FaqList({ groups }: { groups: FaqGroup[] }) {
   return (
     <section className="bg-white py-24">
       <div className="mx-auto flex max-w-[920px] flex-col gap-[72px] px-6">
         {groups.map(({ id, title, items }) => (
-          <div key={id} id={id} data-reveal>
+          <div key={title} id={id ?? undefined} data-reveal>
             <h2 className={`mb-7 text-balance ${h2} !text-[clamp(24px,3vw,32px)]`}>{title}</h2>
             <div className="border-t border-line">
               {items.map(({ question, answer }) => (
@@ -20,7 +27,7 @@ export default function FaqList({ groups }: { groups: FaqGroup[] }) {
                       <ChevronDownIcon size={16} />
                     </span>
                   </summary>
-                  <p className="max-w-[760px] pb-7 pr-14 text-[17px] leading-[1.8]">{answer}</p>
+                  <p className="max-w-[760px] whitespace-pre-line pb-7 pr-14 text-[17px] leading-[1.8]">{answer}</p>
                 </details>
               ))}
             </div>

@@ -3,6 +3,8 @@
 // All icons are decorative; accessible names live on the surrounding
 // link/button/text.
 
+import type { IconName } from '@/lib/builtIn';
+
 type IconProps = React.SVGProps<SVGSVGElement> & { size?: number };
 
 function svgProps(size: number, props: Omit<IconProps, 'size'>) {
@@ -208,4 +210,28 @@ export function QuoteIcon({ size = 34, ...props }: IconProps) {
       <path d="M7.17 6A5.17 5.17 0 0 0 2 11.17V18h6.83v-6.83H5.5A1.67 1.67 0 0 1 7.17 9.5zM18.5 6a5.17 5.17 0 0 0-5.17 5.17V18H20v-6.83h-3.33A1.67 1.67 0 0 1 18.5 9.5z" />
     </svg>
   );
+}
+
+/* ---- By name: the icons the admin's pickers offer (lib/builtIn.ts) ---- */
+
+const ICONS_BY_NAME: Record<IconName, (props: IconProps) => React.ReactElement> = {
+  chart: ChartIcon,
+  award: AwardIcon,
+  users: UsersIcon,
+  calendar: CalendarIcon,
+  trendingUp: TrendingUpIcon,
+  compass: CompassIcon,
+  inboundOffer: InboundOfferIcon,
+  briefcase: BriefcaseIcon,
+  eye: EyeIcon,
+  target: TargetIcon,
+  check: CheckIcon,
+  phone: PhoneIcon,
+  mail: MailIcon,
+};
+
+/** An icon chosen by name in the admin, drawn at the size its section calls for. */
+export function NamedIcon({ name, ...props }: Omit<IconProps, 'name'> & { name?: IconName | null }) {
+  const Icon = name ? ICONS_BY_NAME[name] : undefined;
+  return Icon ? <Icon {...props} /> : null;
 }

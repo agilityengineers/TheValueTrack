@@ -1,46 +1,15 @@
 import type { Metadata } from 'next';
-import ConversationBand from '@/components/ConversationBand';
-import FaqList from '@/components/FaqList';
-import PageHero from '@/components/PageHero';
-import { faqGroups } from '@/lib/faq';
+import CmsPage, { cmsPageMetadata } from '@/components/CmsPage';
 
-export const metadata: Metadata = {
-  title: 'Business Exit Planning FAQ',
-  description: 'Answers to common valuation and exit questions.',
-  alternates: { canonical: '/sell-business-faq/' },
-};
+// FAQ (deck slides 42–43). Its sections, wording and search-engine
+// fields are edited in the admin: Pages. The page it ships with is in
+// lib/pages/builtIn.ts, and is what shows if the database cannot be reached.
 
-// Structured data for search engines, built from the same questions the page shows.
-const faqStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqGroups.flatMap((group) =>
-    group.items.map(({ question, answer }) => ({
-      '@type': 'Question',
-      name: question,
-      acceptedAnswer: { '@type': 'Answer', text: answer },
-    })),
-  ),
-};
+// Refresh from the admin at most every five minutes; publishing there also refreshes it at once.
+export const revalidate = 300;
 
-// FAQ — deck slides 42–43.
-export default function FaqPage() {
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        // The content is our own static data, serialized; "<" is escaped so it cannot close the tag.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqStructuredData).replace(/</g, '\\u003c'),
-        }}
-      />
-      <PageHero
-        eyebrow="FAQ"
-        title="Frequently asked questions"
-        intro="Answers on building value, planning your exit and selling your business."
-      />
-      <FaqList groups={faqGroups} />
-      <ConversationBand />
-    </>
-  );
+export const generateMetadata = (): Promise<Metadata> => cmsPageMetadata('sell-business-faq');
+
+export default function Page() {
+  return <CmsPage slug="sell-business-faq" />;
 }

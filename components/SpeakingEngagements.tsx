@@ -5,9 +5,15 @@ import SpeakingCatalog from './SpeakingCatalog';
 
 // Featured engagements, then the catalog of all the others (deck slides 38–39).
 // Managed in the admin (Speaking engagements); an entry shows while "Show on
-// website" is ticked. An engagement appears once: the three in the featured row
+// website" is ticked. The two headings are the page's own "Speaking engagements" section. An engagement appears once: the three in the featured row
 // are not repeated in the catalog directly beneath it.
-export default async function SpeakingEngagements() {
+export default async function SpeakingEngagements({
+  featured: featuredHeading = { eyebrow: 'Featured', title: 'Featured engagements', sub: 'Selected examples of presentations and conversations.' },
+  catalog = { eyebrow: 'Appearances & Media', title: 'Explore appearances and media.' },
+}: {
+  featured?: { eyebrow?: string | null; title: string; sub?: string | null };
+  catalog?: { eyebrow?: string | null; title: string };
+} = {}) {
   const all = await getEngagements();
   if (all.length === 0) return null;
 
@@ -21,9 +27,9 @@ export default async function SpeakingEngagements() {
           <div className="mx-auto max-w-shell px-6">
             <SectionHeading
               id="featured-heading"
-              eyebrow="Featured"
-              title="Featured engagements"
-              sub="Selected examples of presentations and conversations."
+              eyebrow={featuredHeading.eyebrow}
+              title={featuredHeading.title}
+              sub={featuredHeading.sub}
             />
             <ul className="grid gap-7 sm:grid-cols-2 desk:grid-cols-3">
               {featured.map((engagement) => (
@@ -42,8 +48,8 @@ export default async function SpeakingEngagements() {
           <div className="mx-auto max-w-shell px-6">
             <SectionHeading
               id="catalog-heading"
-              eyebrow="Appearances & Media"
-              title="Explore appearances and media."
+              eyebrow={catalog.eyebrow}
+              title={catalog.title}
             />
             <SpeakingCatalog engagements={others} />
           </div>

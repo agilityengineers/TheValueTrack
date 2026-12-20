@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { Open_Sans, Poppins } from 'next/font/google';
+import { draftMode } from 'next/headers';
 import ConvertBox from '@/components/ConvertBox';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import PreviewBar from '@/components/PreviewBar';
 import ScrollReveal from '@/components/ScrollReveal';
+import { getSiteSettings } from '@/lib/cms';
 import './globals.css';
 
 const poppins = Poppins({
@@ -35,7 +38,12 @@ export const metadata: Metadata = {
   robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Menus and contact details come from the admin (Site settings).
+  const settings = await getSiteSettings();
+  // An editor previewing unpublished changes from the admin.
+  const { isEnabled: previewing } = await draftMode();
+
   return (
     <html
       lang="en"
@@ -50,11 +58,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Header />
+        {previewing && <PreviewBar />}
+        <Header
+          settings={{
+            phone: settings.phone,
+            linkedin: settings.linkedin,
+            linkedinLabel: settings.linkedinLabel,
+            primaryNav: settings.primaryNav,
+            resourcesLabel: settings.resourcesLabel,
+            resourcesNav: settings.resourcesNav,
+            headerCta: settings.headerCta,
+          }}
+        />
         <main id="main">{children}</main>
-        <Footer />
+        <Footer settings={settings} />
         <ScrollReveal />
-        <ConvertBox />
+        {/* Promotional pop-ups stay out of an editor's preview. */}
+        {!previewing && <ConvertBox />}
       </body>
     </html>
   );

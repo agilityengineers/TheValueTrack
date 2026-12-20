@@ -1,6 +1,8 @@
 import type { Payload } from 'payload';
 import { assessmentStatements, DEFAULT_BANDS } from '../lib/assessment';
 import { loadBlogSnapshot } from '../lib/blogSnapshot';
+import { builtInPages } from '../lib/pages/builtIn';
+import { defaultSiteSettings } from '../lib/siteDefaults';
 import { FRONT_PAGE_SLOTS } from './globals/BlogFrontPage';
 import { engagements as startingEngagements, type Engagement } from '../lib/speaking';
 
@@ -54,13 +56,28 @@ const TESTIMONIALS = [
 // Seeding must not try to refresh page caches: there is no web request.
 const context = { disableRevalidate: true };
 
-type SeedKey = 'topics' | 'engagements' | 'engagementMedia' | 'testimonials' | 'assessment' | 'frontPage';
+type SeedKey =
+  | 'topics'
+  | 'engagements'
+  | 'engagementMedia'
+  | 'testimonials'
+  | 'assessment'
+  | 'frontPage'
+  | 'siteSettings';
 
 export async function seedIfNeeded(payload: Payload) {
   const state = await payload.findGlobal({ slug: 'seed-state' });
   const done = (key: SeedKey) => Boolean(state[key]);
   const mark = (key: SeedKey) =>
     payload.updateGlobal({ slug: 'seed-state', data: { [key]: true }, context });
+
+  if (!done('siteSettings')) {
+    await payload.updateGlobal({ slug: 'site-settings', data: defaultSiteSettings, context });
+    await mark('siteSettings');
+    payload.logger.info('Seeded the site settings: contact details, menus and closing band.');
+  }
+
+  await seedPages(payload, state.pageSlugs);
 
   if (!done('assessment')) {
     await payload.updateGlobal({
@@ -105,6 +122,51 @@ export async function seedIfNeeded(payload: Payload) {
     await seedFrontPage(payload);
     await mark('frontPage');
   }
+}
+
+/**
+ * Loads the pages the site ships with (lib/pages/builtIn.ts) into Pages, each
+ * published as it stands. Like the posts they are tracked one by one, by
+ * address: a page added to the built-in list later is loaded the next time the
+ * site starts, and one already loaded is never touched again, so nothing an
+ * editor has changed is overwritten.
+ */
+async function seedPages(payload: Payload, loadedSlugs: unknown) {
+  const loaded = new Set(Array.isArray(loadedSlugs) ? (loadedSlugs as string[]) : []);
+  const pending = builtInPages.filter((page) => !loaded.has(page.slug));
+  if (!pending.length) return;
+
+  let created = 0;
+  for (const page of pending) {
+    const existing = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: page.slug } },
+      limit: 1,
+      draft: true,
+      depth: 0,
+    });
+    if (!existing.totalDocs) {
+      await payload.create({
+        collection: 'pages',
+        data: {
+          title: page.title,
+          slug: page.slug,
+          seo: page.seo,
+          layout: page.layout,
+          // Marks it as one of the site's own pages: its address is fixed and it cannot be deleted.
+          system: true,
+          _status: 'published',
+        },
+        // Lets these pages take the addresses reserved for them.
+        context: { ...context, seedingPages: true },
+      });
+      created += 1;
+    }
+    loaded.add(page.slug);
+  }
+
+  await payload.updateGlobal({ slug: 'seed-state', data: { pageSlugs: [...loaded] }, context });
+  payload.logger.info(`Seeded ${created} pages from the site's built-in content.`);
 }
 
 /**

@@ -9,9 +9,9 @@ export default function SectionHeading({
   align = 'center',
 }: {
   id: string;
-  eyebrow: string;
+  eyebrow?: string | null;
   title: string;
-  sub?: string;
+  sub?: string | null;
   align?: 'center' | 'left';
 }) {
   return (
@@ -19,7 +19,7 @@ export default function SectionHeading({
       data-reveal
       className={`mb-[52px] max-w-[720px] ${align === 'center' ? 'mx-auto text-center' : ''}`}
     >
-      <p className={`mb-4 ${eyebrowClass}`}>{eyebrow}</p>
+      {eyebrow && <p className={`mb-4 ${eyebrowClass}`}>{eyebrow}</p>}
       <h2 id={id} className={`text-balance ${h2}`}>
         {title}
       </h2>

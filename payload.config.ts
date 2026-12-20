@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 import { Engagements } from './payload/collections/Engagements';
 import { Leads } from './payload/collections/Leads';
 import { Media } from './payload/collections/Media';
+import { Pages } from './payload/collections/Pages';
 import { Posts } from './payload/collections/Posts';
 import { Testimonials } from './payload/collections/Testimonials';
 import { Topics } from './payload/collections/Topics';
@@ -17,6 +18,7 @@ import { Users } from './payload/collections/Users';
 import { Assessment } from './payload/globals/Assessment';
 import { BlogFrontPage } from './payload/globals/BlogFrontPage';
 import { SeedState } from './payload/globals/SeedState';
+import { SiteSettings } from './payload/globals/SiteSettings';
 import { runStartup } from './payload/startup';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -49,10 +51,24 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' · The Value Track',
+      description: 'The website admin for The Value Track.',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' }],
     },
+    // The admin wears the site's own colours, which are a light palette.
+    theme: 'light',
+    dateFormat: 'MMM d, yyyy, h:mm a',
     components: {
+      // Fonts and colours: payload/components/BrandFonts.tsx and app/(payload)/custom.scss.
+      providers: ['/payload/components/BrandFonts#BrandFonts'],
+      graphics: {
+        Logo: '/payload/components/BrandGraphics#BrandLogo',
+        Icon: '/payload/components/BrandGraphics#BrandIcon',
+      },
+      beforeLogin: ['/payload/components/LoginIntro#LoginIntro'],
+      beforeNavLinks: ['/payload/components/NavHeader#NavHeader'],
       afterNavLinks: ['/payload/components/LeadsBoardNavLink#LeadsBoardNavLink'],
       views: {
+        dashboard: { Component: '/payload/views/Dashboard#Dashboard' },
         leadsBoard: {
           Component: '/payload/views/LeadsBoard#LeadsBoard',
           path: '/leads-board',
@@ -61,8 +77,16 @@ export default buildConfig({
       },
     },
   },
-  collections: [Posts, Topics, Engagements, Testimonials, Media, Leads, Users],
-  globals: [BlogFrontPage, Assessment, SeedState],
+  // The "API" tab on each document is a developer's view of it; the people who
+  // use this admin are editors, so it is left out.
+  collections: [Pages, Posts, Topics, Engagements, Testimonials, Media, Leads, Users].map((collection) => ({
+    ...collection,
+    admin: { ...collection.admin, hideAPIURL: true },
+  })),
+  globals: [SiteSettings, BlogFrontPage, Assessment, SeedState].map((global) => ({
+    ...global,
+    admin: { ...global.admin, hideAPIURL: true },
+  })),
   // The writing toolbar stays in view above the text, like a word processor. Headings
   // start at the second level because a page's title is its one top-level heading.
   editor: lexicalEditor({
@@ -84,6 +108,10 @@ export default buildConfig({
     // Changes to the database structure are recorded here (`npm run payload migrate:create`)
     // and applied in production when the site starts — see payload/startup.ts.
     migrationDir: path.resolve(dirname, 'payload/migrations'),
+    // A page's sections are stored together with the page, as one document, rather
+    // than as a table per kind of section. Adding a field to a section, or a new
+    // kind of section, then needs no change to the database structure.
+    blocksAsJSON: true,
   }),
   plugins: [
     // Uploaded images go to S3-compatible storage (AWS S3, Cloudflare R2, …)

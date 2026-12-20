@@ -12,6 +12,7 @@ import logoImage from '@/public/images/logo.png';
 import ownerAdvisorReviewImage from '@/public/images/owner-advisor-review.jpg';
 import ownerReflectingImage from '@/public/images/owner-reflecting.jpg';
 import ownersInConversationImage from '@/public/images/owners-in-conversation.jpg';
+import { defaultSiteSettings, telHref } from './siteDefaults';
 
 // All images are hosted with the site (nothing loads from the WordPress site).
 // The six editorial photographs are the images from David's refresh deck,
@@ -44,34 +45,12 @@ export const images = {
   davidSpeakingHeadshot: davidSpeakingHeadshotImage,
 } as const;
 
-// Page addresses match the current site exactly (trailing slash included).
-export const routes = {
-  home: '/',
-  valueGrowth: '/value-building/',
-  businessExit: '/sell-your-business/',
-  exitOptions: '/sell-your-business/#options',
-  exitApproached: '/sell-your-business/#approached',
-  valuation: '/business-valuation/',
-  about: '/about-us/',
-  speaking: '/speaking/',
-  faq: '/sell-business-faq/',
-  blog: '/blog/',
-  contact: '/contact-us/',
-  assessment: '/assessment/',
-  privacy: '/privacy/',
-  terms: '/terms/',
-} as const;
+// Addresses, outside links and the tagline live in lib/siteDefaults.ts, which the
+// admin's start-up can read too; they are re-exported here for the site's own code.
+export { links, routes, tagline } from './siteDefaults';
 
 // The site's public address, for links that must be absolute (RSS feed, sitemap, search data).
 export const siteUrl = 'https://getonthevaluetrack.com';
-
-export const links = {
-  linkedin: 'https://www.linkedin.com/in/davidshavzin/',
-  // Weekly interview articles stay on the Insights platform.
-  insights: 'https://insights.getonthevaluetrack.com',
-  // Complimentary 30-minute conversation — the same link the current site uses.
-  booking: 'https://calendly.com/david-getonthevaluetrack/30min',
-} as const;
 
 // ConvertBox shows the firm's promotional messages (pop-ups and banners) on the
 // public pages; the messages themselves are set up in the ConvertBox dashboard.
@@ -80,33 +59,15 @@ export const links = {
 // The Privacy Policy describes this tool: change the two together.
 export const convertBoxId = '2a294b80-4878-4fcf-8b70-f0d12571057c';
 
+// The contact details the site ships with. Pages read the current ones from the
+// admin (Site settings, through lib/cms.ts); these are for the few places that
+// state them in fixed text, such as the legal pages.
 export const phone = {
-  display: '(770) 329-5224',
-  href: 'tel:7703295224',
+  display: defaultSiteSettings.phone,
+  href: telHref(defaultSiteSettings.phone),
 } as const;
 
 export const email = {
-  display: 'david@getonthevaluetrack.com',
-  href: 'mailto:david@getonthevaluetrack.com',
+  display: defaultSiteSettings.email,
+  href: `mailto:${defaultSiteSettings.email}`,
 } as const;
-
-export const tagline = 'Strategy Today, A More Valuable Tomorrow.';
-
-type NavLink = { label: string; href: string; external?: boolean };
-
-// Header navigation (deck slide 5). Contact lives in the top bar and behind
-// the "Schedule a Conversation" button so the six items fit at the larger size.
-export const primaryNav: NavLink[] = [
-  { label: 'Value Growth', href: routes.valueGrowth },
-  { label: 'Business Exit & M&A', href: routes.businessExit },
-  { label: 'Valuation', href: routes.valuation },
-  { label: 'About', href: routes.about },
-  { label: 'Speaking & Media', href: routes.speaking },
-];
-
-// "Blog" is David's own writing; "Insights" is the weekly interview series.
-export const resourcesNav: NavLink[] = [
-  { label: 'Blog', href: routes.blog },
-  { label: 'FAQ', href: routes.faq },
-  { label: 'Insights', href: links.insights, external: true },
-];
