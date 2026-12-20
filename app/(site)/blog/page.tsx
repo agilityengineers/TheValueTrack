@@ -8,7 +8,8 @@ import { getFeaturedPosts, getPosts, getTopics, POSTS_PER_PAGE } from '@/lib/cms
 import { links, routes } from '@/lib/site';
 import { eyebrow as eyebrowClass, h2 } from '@/lib/styles';
 
-// The blog (deck slides 45–47): David's own writing. Featured posts lead; below
+// The blog (deck slides 45–47): David's own writing. The three articles chosen on the
+// admin's Blog front page lead (lib/cms.ts getFeaturedPosts); below
 // them every post, latest first, narrowed by topic or by a search of the full text.
 //
 //   /blog/                          everything
@@ -65,13 +66,13 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const { topics, topic, q, show } = await readSearch(searchParams);
   const filtered = Boolean(topic || q);
 
-  // Featured posts lead the unfiltered page, and are then left out of the list beneath.
+  // The front page's articles lead the unfiltered page, and are then left out of the list beneath.
   const featured = filtered ? [] : await getFeaturedPosts();
   const { posts, total } = await getPosts({
     topic: topic?.slug,
     q,
     limit: show,
-    withoutFeatured: featured.length > 0,
+    excludeSlugs: featured.map((post) => post.slug),
   });
 
   const noun = total === 1 ? 'article' : 'articles';

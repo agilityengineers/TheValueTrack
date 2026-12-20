@@ -98,10 +98,12 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'blog-front-page': BlogFrontPage;
     assessment: Assessment;
     'seed-state': SeedState;
   };
   globalsSelect: {
+    'blog-front-page': BlogFrontPageSelect<false> | BlogFrontPageSelect<true>;
     assessment: AssessmentSelect<false> | AssessmentSelect<true>;
     'seed-state': SeedStateSelect<false> | SeedStateSelect<true>;
   };
@@ -134,7 +136,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived.
+ * David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived. The three articles at the top of the blog page are chosen under Blog front page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
@@ -179,9 +181,6 @@ export interface Post {
    * Set a future date to schedule the post.
    */
   publishedAt: string;
-  /**
-   * Featured posts lead the blog page. The three most recent are shown.
-   */
   featured?: boolean | null;
   topics?: (number | Topic)[] | null;
   author?: string | null;
@@ -728,6 +727,31 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * The three articles that lead the blog page, in this order. Drag a row by its handle to reorder it. A post appears here once it is published and its date has arrived.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-front-page".
+ */
+export interface BlogFrontPage {
+  id: number;
+  slots?:
+    | {
+        post?: (number | null) | Post;
+        /**
+         * Optional. After this day the row is set aside and the slot is filled by the rule below.
+         */
+        pinUntil?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Keeps three articles at the top of the blog page when fewer are chosen above, or when a chosen one is not yet published or its feature date has passed.
+   */
+  fillWithNewest?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * The statements visitors answer yes or no to, and how a score is described. Add, remove or reorder statements freely — scoring adjusts to the number of statements.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -777,8 +801,26 @@ export interface SeedState {
   engagementMedia?: boolean | null;
   testimonials?: boolean | null;
   assessment?: boolean | null;
+  frontPage?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-front-page_select".
+ */
+export interface BlogFrontPageSelect<T extends boolean = true> {
+  slots?:
+    | T
+    | {
+        post?: T;
+        pinUntil?: T;
+        id?: T;
+      };
+  fillWithNewest?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -814,6 +856,7 @@ export interface SeedStateSelect<T extends boolean = true> {
   engagementMedia?: T;
   testimonials?: T;
   assessment?: T;
+  frontPage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

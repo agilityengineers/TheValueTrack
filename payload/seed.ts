@@ -1,6 +1,7 @@
 import type { Payload } from 'payload';
 import { assessmentStatements, DEFAULT_BANDS } from '../lib/assessment';
 import { loadBlogSnapshot } from '../lib/blogSnapshot';
+import { FRONT_PAGE_SLOTS } from './globals/BlogFrontPage';
 import { engagements as startingEngagements, type Engagement } from '../lib/speaking';
 
 // First-run content. Runs when the admin starts against a database: anything
@@ -53,7 +54,7 @@ const TESTIMONIALS = [
 // Seeding must not try to refresh page caches: there is no web request.
 const context = { disableRevalidate: true };
 
-type SeedKey = 'topics' | 'engagements' | 'engagementMedia' | 'testimonials' | 'assessment';
+type SeedKey = 'topics' | 'engagements' | 'engagementMedia' | 'testimonials' | 'assessment' | 'frontPage';
 
 export async function seedIfNeeded(payload: Payload) {
   const state = await payload.findGlobal({ slug: 'seed-state' });
@@ -99,6 +100,43 @@ export async function seedIfNeeded(payload: Payload) {
   }
 
   await seedBlog(payload, done('topics'), () => mark('topics'), state.postSlugs);
+
+  if (!done('frontPage')) {
+    await seedFrontPage(payload);
+    await mark('frontPage');
+  }
+}
+
+/**
+ * Carries the "Featured" tick boxes over to the Blog front page screen, once:
+ * the posts that led the blog page before it existed become its rows, in the
+ * order they were shown (newest first). A front page already set is left alone.
+ */
+async function seedFrontPage(payload: Payload) {
+  const front = await payload.findGlobal({ slug: 'blog-front-page', depth: 0 });
+  if (front.slots?.length) return;
+
+  const { docs } = await payload.find({
+    collection: 'posts',
+    where: {
+      and: [
+        { featured: { equals: true } },
+        { _status: { equals: 'published' } },
+        { publishedAt: { less_than_equal: new Date().toISOString() } },
+      ],
+    },
+    sort: '-publishedAt',
+    limit: FRONT_PAGE_SLOTS,
+    depth: 0,
+  });
+  if (!docs.length) return;
+
+  await payload.updateGlobal({
+    slug: 'blog-front-page',
+    data: { slots: docs.map((post) => ({ post: post.id })), fillWithNewest: true },
+    context,
+  });
+  payload.logger.info(`Moved ${docs.length} featured posts to the Blog front page.`);
 }
 
 /**

@@ -45,10 +45,10 @@ export const Posts: CollectionConfig = {
   labels: { singular: 'Blog post', plural: 'Blog posts' },
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'publishedAt', '_status', 'featured'],
+    defaultColumns: ['title', 'publishedAt', '_status'],
     group: 'Blog',
     description:
-      'David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived.',
+      'David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived. The three articles at the top of the blog page are chosen under Blog front page.',
   },
   defaultSort: '-publishedAt',
   versions: {
@@ -141,13 +141,13 @@ export const Posts: CollectionConfig = {
       },
     },
     {
+      // Replaced by the Blog front page screen, which sets the three articles and
+      // their order. Kept, hidden, so the posts ticked before it existed are known:
+      // they become its first three rows (payload/seed.ts).
       name: 'featured',
       type: 'checkbox',
       defaultValue: false,
-      admin: {
-        position: 'sidebar',
-        description: 'Featured posts lead the blog page. The three most recent are shown.',
-      },
+      admin: { hidden: true },
     },
     {
       name: 'topics',
