@@ -1,5 +1,7 @@
 /* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
-/* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
+/* Modified minimally to keep Payload's CSS layer order in layer-order.css so
+   Replit's preview proxy <script> inside <head> does not break React 19 hydration. */
+import './layer-order.css'
 import config from '@payload-config'
 import '@payloadcms/next/css'
 import type { ServerFunctionClient } from 'payload'
@@ -22,10 +24,30 @@ const serverFunction: ServerFunctionClient = async function (args) {
   })
 }
 
-const Layout = ({ children }: Args) => (
-  <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
-    {children}
-  </RootLayout>
-)
+const Layout = async ({ children }: Args) => {
+  const rootEl = RootLayout({ config, importMap, serverFunction, children })
+  const htmlEl =
+    React.isValidElement(rootEl) && typeof rootEl.type === 'function'
+      ? await (rootEl.type as (props: Record<string, unknown>) => Promise<React.ReactElement>)(
+          rootEl.props as Record<string, unknown>,
+        )
+      : rootEl
+
+  if (React.isValidElement<{ children?: React.ReactNode }>(htmlEl) && htmlEl.type === 'html') {
+    const bodyChildren = React.Children.toArray(htmlEl.props.children)
+      .filter((child) => !(React.isValidElement(child) && child.type === 'head'))
+      .map((child) =>
+        React.isValidElement(child) && child.type === 'body'
+          ? React.cloneElement(
+              child as React.ReactElement<{ suppressHydrationWarning?: boolean }>,
+              { suppressHydrationWarning: true },
+            )
+          : child,
+      )
+    return React.cloneElement(htmlEl, undefined, ...bodyChildren)
+  }
+
+  return htmlEl
+}
 
 export default Layout
