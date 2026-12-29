@@ -12,6 +12,7 @@ import {
 } from '@/lib/contact';
 import { phone, routes } from '@/lib/site';
 import { CheckIcon } from './icons';
+import { useHydrated } from './useHydrated';
 
 const LABEL_CLASS = 'mb-[7px] block font-display text-[13px] font-semibold text-ink';
 const INPUT_CLASS =
@@ -32,6 +33,7 @@ export default function ContactForm({
   /** The number offered if sending fails: the current one from the admin's Site settings. */
   phoneNumber?: string;
 }) {
+  const hydrated = useHydrated();
   const speaking = mode === 'speaking';
   const emptyForm: ContactFields = speaking ? { ...EMPTY_CONTACT, topic: 'Speaking' } : EMPTY_CONTACT;
   const [form, setForm] = useState<ContactFields>(emptyForm);
@@ -87,6 +89,15 @@ export default function ContactForm({
         {errors[field]}
       </div>
     );
+
+  // Holds the form's space until it appears, so the page does not jump.
+  if (!hydrated) {
+    return (
+      <div className="min-h-[680px] sm:min-h-[560px]">
+        <noscript>Please call us at {phoneNumber}.</noscript>
+      </div>
+    );
+  }
 
   return (
     <>

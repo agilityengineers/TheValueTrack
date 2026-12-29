@@ -15,6 +15,7 @@ import {
 import { images, links, phone, routes } from '@/lib/site';
 import { btnPrimary, eyebrow } from '@/lib/styles';
 import { CheckIcon, ExternalLinkIcon } from './icons';
+import { useHydrated } from './useHydrated';
 
 const LABEL_CLASS = 'mb-[7px] block font-display text-[13px] font-semibold text-ink';
 const INPUT_CLASS =
@@ -42,6 +43,7 @@ export default function AssessmentTool({
   bookingAddress?: string;
 }) {
   const TOTAL = statements.length;
+  const hydrated = useHydrated();
   const [step, setStep] = useState<Step>('details');
   const [contact, setContact] = useState<AssessmentContact>({ name: '', email: '' });
   const [contactErrors, setContactErrors] = useState<AssessmentContactErrors>({});
@@ -116,7 +118,8 @@ export default function AssessmentTool({
           tabIndex={-1}
           className="scroll-mt-[120px] rounded-md border border-line bg-white px-7 py-9 shadow-form outline-none sm:px-11 sm:py-12 print:border-0 print:p-0 print:shadow-none"
         >
-          {step === 'details' && (
+          {step === 'details' && !hydrated && <div className="min-h-[480px]" />}
+          {step === 'details' && hydrated && (
             <form onSubmit={handleDetails} noValidate>
               <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
                 <label htmlFor="assessment-website">Leave this field empty</label>
