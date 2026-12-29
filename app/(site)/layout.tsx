@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import PreviewBar from '@/components/PreviewBar';
 import ScrollReveal from '@/components/ScrollReveal';
+import TagManager from '@/components/TagManager';
 import { getSiteSettings } from '@/lib/cms';
 import './globals.css';
 
@@ -35,6 +36,14 @@ export const metadata: Metadata = {
     template: '%s | The Value Track',
   },
   description: 'Build business value and explore ownership transitions with The Value Track.',
+  // What a link to the site looks like when shared on LinkedIn, in Slack or by text.
+  // Each page supplies its own title and description; an article, its own picture.
+  openGraph: {
+    type: 'website',
+    siteName: 'The Value Track',
+    images: [{ url: '/images/share.jpg', width: 1200, height: 630, alt: 'The Value Track Advisory Partners' }],
+  },
+  twitter: { card: 'summary_large_image' },
   robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
 };
 
@@ -74,8 +83,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main">{children}</main>
         <Footer settings={settings} />
         <ScrollReveal />
-        {/* Promotional pop-ups stay out of an editor's preview. */}
+        {/* Promotional pop-ups and visit counting stay out of an editor's preview. */}
         {!previewing && <ConvertBox />}
+        {!previewing && <TagManager />}
       </body>
     </html>
   );

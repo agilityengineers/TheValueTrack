@@ -4,18 +4,18 @@ import Link from 'next/link';
 import CtaBand from '@/components/CtaBand';
 import PageHero from '@/components/PageHero';
 import PostCard from '@/components/PostCard';
-import { getFeaturedPosts, getPosts, getSiteSettings, getTopics, POSTS_PER_PAGE } from '@/lib/cms';
-import { routes } from '@/lib/site';
+import { getFeaturedPosts, getPosts, getTopics, POSTS_PER_PAGE } from '@/lib/cms';
+import { links, routes } from '@/lib/site';
 import { eyebrow as eyebrowClass, h2 } from '@/lib/styles';
 
-// The blog (deck slides 45–47): David's own writing. The three articles chosen on the
-// admin's Blog front page lead (lib/cms.ts getFeaturedPosts); below
-// them every post, latest first, narrowed by topic or by a search of the full text.
+// The blog (deck slides 45–47): David's own writing. The three newest articles lead,
+// unless others are chosen on the admin's Blog front page (lib/cms.ts getFeaturedPosts);
+// below them every post, latest first, narrowed by topic or by a search of the full text.
 //
-//   /blog/                          everything
-//   /blog/?topic=business-valuation one topic (old /category/… addresses land here)
-//   /blog/?q=earn-out               a search
-//   /blog/?show=24                  after "Load more"
+//   /blog/                           everything
+//   /blog/?topic=ma-process-timeline one topic (old /category/… addresses land here)
+//   /blog/?q=earn-out                a search
+//   /blog/?show=24                   after "Load more"
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -86,6 +86,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         eyebrow="Blog"
         title="Ideas for building value and creating options."
         intro="Practical perspectives from The Value Track."
+        cta={{ label: 'Get the Newsletter', href: links.newsletter }}
       />
 
       {featured.length > 0 && (
@@ -221,13 +222,12 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         </div>
       </section>
 
-      {/* Deck slide 47. The newsletter itself is not yet decided (LinkedIn or an email list),
-          so the band points to where David already publishes rather than collecting addresses. */}
+      {/* Deck slide 47. The sign-up form is hosted by MailerLite, where David's list is kept. */}
       <CtaBand
         id="stay-heading"
         title="Stay on The Value Track."
         body="Practical ideas on business value, ownership transitions and the decisions that shape your future."
-        cta={{ label: 'Follow on LinkedIn', href: (await getSiteSettings()).linkedin }}
+        cta={{ label: 'Get the Newsletter', href: links.newsletter }}
       />
     </>
   );

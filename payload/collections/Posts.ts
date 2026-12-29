@@ -17,7 +17,7 @@ export const Posts: CollectionConfig = {
     defaultColumns: ['title', 'publishedAt', '_status'],
     group: 'Blog',
     description:
-      'David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived. The three articles at the top of the blog page are chosen under Blog front page.',
+      'David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived. The three newest posts lead the blog page, unless others are chosen under Blog front page.',
   },
   defaultSort: '-publishedAt',
   versions: {
@@ -127,7 +127,7 @@ export const Posts: CollectionConfig = {
       type: 'relationship',
       relationTo: 'topics',
       hasMany: true,
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', description: 'The first one is shown on the post’s card. Drag to reorder.' },
     },
     {
       name: 'author',

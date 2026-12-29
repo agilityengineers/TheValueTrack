@@ -25,5 +25,7 @@ export const SeedState: GlobalConfig = {
     // The site's original pages already loaded, by address — tracked one by one, like the posts.
     { name: 'pageSlugs', type: 'json' },
     { name: 'siteSettings', type: 'checkbox', defaultValue: false },
+    // The one-time updates to that content already made, by name (payload/contentUpdates.ts).
+    { name: 'contentUpdates', type: 'json' },
   ],
 };

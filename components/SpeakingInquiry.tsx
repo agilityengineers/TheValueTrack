@@ -33,8 +33,8 @@ export default function SpeakingInquiry({
           </h2>
           {body && <p className="mb-7 max-w-[480px] text-[17px] leading-[1.8]">{body}</p>}
           <Chips items={[...SPEAKING_FORMATS]} className="[&>li]:bg-white [&>li]:ring-1 [&>li]:ring-line" />
-          {/* TODO: add the speaker biography, one-sheet and headshot downloads here
-              once David supplies the files (deck slide 40). */}
+          {/* TODO: add the speaker biography and headshot downloads here once David
+              supplies the files (deck slide 40). His one-sheet is linked under the talks. */}
         </div>
         <div
           data-reveal

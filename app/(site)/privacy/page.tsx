@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 };
 
 // Written to describe what this website actually does. If the site starts
-// collecting anything new — analytics, a newsletter signup, advertising tools —
-// update this page in the same change.
+// collecting anything new — another tag in Google Tag Manager, a different
+// newsletter service, advertising tools — update this page in the same change.
 // DRAFT: to be reviewed by David and his attorney before launch.
 // The phone number, email and outside addresses are the current ones from the admin (Site settings).
 const sections = ({ email, links, phone }: ContactLinks): LegalSection[] => [
@@ -59,6 +59,13 @@ const sections = ({ email, links, phone }: ContactLinks): LegalSection[] => [
             name, email address and any notes. Calendly handles that information under its own
             privacy policy.
           </li>
+          <li>
+            <strong>Newsletter.</strong> When you sign up for our newsletter, you do so on a form
+            hosted by MailerLite, a third-party email service. The details you enter there, such as
+            your name and email address, are added to our mailing list. The form also uses Google
+            reCAPTCHA to block automated sign-ups. MailerLite and Google handle the information
+            they receive under their own privacy policies.
+          </li>
         </ul>
         <p>
           Please do not send confidential financial information, or documents containing it,
@@ -77,9 +84,25 @@ const sections = ({ email, links, phone }: ContactLinks): LegalSection[] => [
           that referred you, and the date and time. We use it to keep the site running and secure.
         </p>
         <p>
-          Apart from the promotional messages described in the next section, this site does not
-          use advertising networks or third-party tracking pixels. If we add analytics or similar
-          tools in the future, we will update this policy first.
+          We also use Google Analytics, which we load through Google Tag Manager, to understand how
+          visitors find and use this site: for example, how many people visit, which pages they
+          read and how they arrived. Google Analytics sets cookies in your browser and sends Google
+          information such as the pages you view, your browser and device type, and your
+          approximate location. We use the results to improve the site. You can block or delete
+          these cookies in your browser settings, or opt out with{' '}
+          <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">
+            Google’s opt-out browser add-on
+          </a>
+          . Google explains{' '}
+          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">
+            how it uses information from sites that use its services
+          </a>
+          .
+        </p>
+        <p>
+          Apart from these tools and the promotional messages described in the next section, this
+          site does not use advertising networks or third-party tracking pixels. If we add others in
+          the future, we will update this policy first.
         </p>
       </>
     ),
@@ -133,13 +156,16 @@ const sections = ({ email, links, phone }: ContactLinks): LegalSection[] => [
           <li>review your self-assessment results and, if you would like, discuss them with you;</li>
           <li>schedule and prepare for a conversation with you;</li>
           <li>consider and arrange speaking engagements;</li>
+          <li>send you our newsletter, if you sign up for it;</li>
           <li>show you promotional messages on this site, as described above;</li>
+          <li>understand how the site is used and improve it;</li>
           <li>operate, maintain and protect this website; and</li>
           <li>meet our legal obligations.</li>
         </ul>
         <p>
-          We will not add you to a newsletter or mailing list unless you ask us to, and we do not
-          sell your personal information.
+          We will not add you to a newsletter or mailing list unless you ask us to, and you can
+          unsubscribe at any time using the link in any newsletter. We do not sell your personal
+          information.
         </p>
       </>
     ),
@@ -152,8 +178,9 @@ const sections = ({ email, links, phone }: ContactLinks): LegalSection[] => [
         <ul>
           <li>
             <strong>Service providers.</strong> Companies that host this website, store form
-            submissions, deliver our email, provide scheduling and display our promotional
-            messages act on our behalf and may handle your information to provide those services.
+            submissions, deliver our email and newsletter, provide scheduling, measure how the site
+            is used and display our promotional messages act on our behalf and may handle your
+            information to provide those services.
           </li>
           <li>
             <strong>Legal reasons.</strong> When we are required to by law, or when it is necessary
@@ -216,6 +243,10 @@ const sections = ({ email, links, phone }: ContactLinks): LegalSection[] => [
         ,{' '}
         <a href={links.linkedin} target="_blank" rel="noopener">
           LinkedIn
+        </a>
+        , our{' '}
+        <a href={outsideLinks.newsletter} target="_blank" rel="noopener">
+          newsletter sign-up form
         </a>{' '}
         and our{' '}
         <a href={outsideLinks.insights} target="_blank" rel="noopener">

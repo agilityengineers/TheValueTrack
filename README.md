@@ -27,7 +27,7 @@ palette, the header, what the home page says, and how many pages sit behind it.
 | 5. Speaking & Media, FAQ, Contact | Catalog, 15 FAQs, booking | Done; engagements are edited in the admin |
 | 6. Assessment, forms, leads | Self-scoring assessment, stored leads, pipeline board, notification email | Done |
 | 7. Page builder and branded admin | Pages made of sections, edited with a live preview; Site settings for menus and contact details; a dashboard; the admin in the site's colours | Done |
-| 8. Launch preparation | Redirects, sitemap and structured data are in. Production database, image storage, email sender and analytics are hosting decisions still to make | In progress |
+| 8. Launch preparation | Redirects, sitemap and structured data are in. Tag Manager is in, switched on with the live setting. Image storage, email sender and the domain switch are still to do | In progress |
 
 See [Before launch](#before-launch) for what is still open.
 
@@ -61,7 +61,7 @@ production; never commit real values.
 | `LEAD_NOTIFY_EMAIL` | Where each new message, speaking inquiry and self-assessment is emailed. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | Any SMTP provider. Until `SMTP_HOST` is set, emails are written to the server log, not sent. Leads are stored either way. |
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | S3-compatible storage (AWS S3, Cloudflare R2, …) for images uploaded in the admin. Until `S3_BUCKET` is set, uploads go to a local `media/` folder, which most hosts erase on each deployment. |
-| `ALLOW_INDEXING` | Leave unset on staging and previews: every page sends `noindex` and `robots.txt` disallows all. Set to `true` on the live site at launch only. |
+| `ALLOW_INDEXING` | Leave unset on staging and previews: every page sends `noindex`, `robots.txt` disallows all and Google Tag Manager stays off. Set to `true` on the live site at launch only. |
 
 ### The database
 
@@ -95,12 +95,10 @@ The first time the admin starts on an empty database it loads, once:
 
 - the site's eight pages, section by section, each published as it stands (`lib/pages/builtIn.ts`);
 - the site settings: contact details, header and footer menus, closing band (`lib/siteDefaults.ts`);
-- the 42 imported blog posts and their 10 topics (`payload/seed-data/blog.json`);
-- the thirteen starting speaking engagements (`lib/speaking.ts`): the three named in the deck, a
-  podcast episode, the Morehouse Innovation & Entrepreneurship Center, and the eight other
-  organizations whose logos were on the previous site's speaking page;
+- the 42 imported blog posts and David's six topics (`payload/seed-data/blog.json`, `lib/blogTopics.ts`);
+- the twenty speaking engagements David listed on December 21, 2026 (`lib/speaking.ts`);
 - the two client quotes from the previous home page, **hidden** until someone ticks "Show on website";
-- the ten self-assessment statements and three score bands from the deck.
+- David's twenty self-assessment statements and four score bands (`lib/assessment.ts`).
 
 What has been loaded is remembered, so content deleted later in the admin never comes back.
 Pages are remembered one by one, like posts: a page already loaded is never touched again, so
@@ -111,8 +109,22 @@ the site starts; nothing already in it is changed.
 
 A database loaded by the first version of the site, which had three engagements and one logo, is
 brought up to date once, the next time the site starts: those three gain their websites, logos and
-clip, and the other ten are added. Nothing an editor has entered is changed, and an engagement
+clip, and the others are added. Nothing an editor has entered is changed, and an engagement
 deleted since is not brought back.
+
+### Changing content that is already loaded
+
+Because starting content is loaded only once, editing it in the code does nothing for a site that is
+already running. `payload/contentUpdates.ts` handles that: each update there is made once, the next
+time the site starts, and changes a record **only if it still holds the text the site shipped with**.
+Anything edited in the admin is left alone and named in the server log ("left as edited"), and an
+unpublished draft stays a draft. The first set carries David's edits of December 21, 2026: six blog
+topics, the newest posts on top, the twenty statements, the About wording, the speaking list and
+talks, and the newsletter link in the footer.
+
+On Replit the update also needs one new column (`seed_state.content_updates`), which Replit's
+Publish step copies from the development database. So after merging, **start the app once in
+development, then publish**.
 
 ### Replit
 
@@ -137,7 +149,7 @@ posts edited most recently, and a short way to everything else.
 | **Website → Pages** | Every page of the site as a list of sections. See [Pages and the page builder](#pages-and-the-page-builder). |
 | **Website → Site settings** | Phone, email, scheduling and LinkedIn addresses; the header's menu, drop-down and button; the footer's tagline and link columns; the closing band shown on most pages and every post. Owners and admins only. A change shows across the whole site at once. |
 | **Blog → Blog posts** | Posts with drafts, scheduling (a future publish date), topics, featured image, excerpt and search-engine fields. Publishing or editing refreshes the site at once. |
-| **Blog → Blog front page** | The three articles that lead the blog page, in the order set here (drag to reorder), each with an optional "Feature until" day. A chosen post shows once it is published and its date has arrived; empty slots are filled with the newest posts unless that is switched off. Replaces the old "Featured" tick box on posts, whose picks were carried over on first start. |
+| **Blog → Blog front page** | Empty by default, so the three newest posts lead the blog page. To feature others, choose up to three here (drag to reorder), each with an optional "Feature until" day. A chosen post shows once it is published and its date has arrived; empty slots are filled with the newest posts unless that is switched off. |
 | **Blog → Topics** | The topic list used by the blog's filter. |
 | **Content → Speaking engagements** | Organization, talk title (optional), the organization's website, type, date, clip link, photo and logo; "Featured" and "Show on website" switches. |
 | **Content → Client quotes** | Quotes for the home page, each hidden until "Show on website" is ticked. |
@@ -247,11 +259,17 @@ How it is put together:
 
 - **Addresses are unchanged.** Posts live at the top level (`/your-company-is-losing-value/`), as
   on the WordPress site — not under `/blog/`. `app/(site)/[slug]/page.tsx` serves them.
-- **`/blog/`** shows the three articles chosen on Blog front page, then every other post latest-first with a topic filter
-  (`?topic=`), a full-text search (`?q=`) and "Load more" (`?show=`).
+- **`/blog/`** shows the three newest articles (or those chosen on Blog front page), then every other
+  post latest-first with a topic filter (`?topic=`), a full-text search (`?q=`) and "Load more"
+  (`?show=`).
+- **Dates are not shown** on cards or articles, at David's request. They still set the order, and the
+  feed and search engines still receive them, so a search result may show one.
+- **Newsletter.** Sign-up buttons at the top and foot of the blog, at the end of every article and in
+  the footer open David's MailerLite form. Its address is `links.newsletter` in `lib/siteDefaults.ts`;
+  the footer's copy is edited in Site settings.
 - **`/feed/`** is the RSS feed at the address the old site used; **`/sitemap.xml`** lists every
   page and post.
-- **Old addresses redirect** (`next.config.ts`): `/category/…` to the matching topic, author and
+- **Old addresses redirect** (`next.config.ts`): `/category/…` to the topic that now covers it, author and
   tag pages, the blog's earlier address, and a handful of retired or renamed posts that other
   posts still link to.
 
@@ -276,9 +294,9 @@ deploying: only posts not yet loaded are added, and posts already in the admin a
 overwritten. After the domain moves to this site, pass the old host:
 `npm run import:wordpress -- --source https://old-host.example`.
 
-Topics are the WordPress site's ten categories, unchanged apart from dropping the "1." … "8."
-prefixes. The deck proposes seven new topics (slide 46); assigning each post to them is an
-editorial decision, made in the admin under **Blog → Topics** and on each post.
+The WordPress site's ten categories were replaced by David's six topics. `lib/blogTopics.ts` holds the
+topics, the posts filed under each, and where each old category's address now leads. A post's first
+topic is the one on its card. Change any of it in the admin, under **Blog → Topics** and on each post.
 
 ## Pages and addresses
 
@@ -353,7 +371,7 @@ site. The same blocks are the sections the admin's page builder offers
 | `ClipPlayer` | The play button on a card with a video shipped with the site, and the window the clip plays in. |
 | `PostCard`, `PostBody` | A post on the blog page, and the text of a post (typography under `.post-body` in `globals.css`). |
 | `LegalPage` | Layout of the Privacy Policy and Terms of Use. |
-| `ArrowLink`, `SmartLink`, `Chips`, `SectionHeading`, `StrengthsCard` | Small shared pieces. `SmartLink` opens a full web address in a new tab and treats anything else as a page of this site. |
+| `ArrowLink`, `SmartLink`, `Chips`, `SectionHeading`, `StrengthsCard` | Small shared pieces. `SmartLink` opens a full web address in a new tab and does the same for a file such as a PDF; anything else is a page of this site. |
 
 Each page uses one primary call to action (the conversation), a soft-blue hero, alternating white
 and soft-tint sections, and a single solid band at the end.
@@ -370,8 +388,10 @@ engagement shows when "Show on website" is ticked in the admin.
   upright video inside a wide frame with black bars; the player shows only the picture
   (`bundledClips` in `lib/speaking.ts`) and the file is untouched. The admin's upload accepts
   images and PDFs, not video, so a new clip is added as a link.
-- **Talk titles are optional.** The deck gives a title for three engagements and the podcast
-  episode has its own; the other organizations show their name and logo until David adds a title.
+- **Talk titles and years are optional.** The list is David's, word for word; two organizations have no
+  title. Only the year of a date is shown.
+- **One-sheet.** The five talks are the signature talks on David's speaking flyer, which is linked
+  beneath them (`public/files/value-track-speaking-flyer.pdf`).
 - **Featured.** Up to three featured engagements sit in the top row; the catalog beneath lists all
   the others, so no card appears twice.
 - **Logos shipped with the site** (`public/images/speaking/*-logo.jpg`) are each placed, unaltered,
@@ -400,17 +420,24 @@ The Privacy Policy has a section describing it ("Promotional messages on this si
 in step: if ConvertBox is removed, or another such tool is added, change the policy in the same
 commit.
 
+## Google Tag Manager and Analytics
+
+`components/TagManager.tsx` loads the previous site's container (`tagManagerId` in `lib/site.ts`),
+which holds one tag: Google Analytics. It loads only where `ALLOW_INDEXING=true`, so staging and local
+visits are never counted. The Privacy Policy describes it: a new tag added in the container may need a
+change there too.
+
 ## Self-assessment
 
-`/assessment/` (`components/AssessmentTool.tsx`) runs in three steps on one page: name and email,
+`/assessment/`, "How Sellable is Your Business?" (`components/AssessmentTool.tsx`) runs in three steps on one page: name and email,
 a yes or no for each statement, then the score, the areas answered "no", and the offer of a
 complimentary 30-minute debrief (the Calendly link opens with the visitor's name and email filled
 in). The results print as a one-page sheet.
 
-- **Statements and score bands** are edited in the admin (**Content → Self-assessment**). The ten
-  statements there are the deck's draft (slide 54), word for word; David is supplying his final
-  fifteen. The bands are the deck's three, with cut-offs as shares of the maximum so they hold for
-  any number of statements: below 35%, 35–69%, 70% and above.
+- **Statements and score bands** are edited in the admin (**Content → Self-assessment**). The twenty
+  statements are David's, word for word, and so are the bands: 0–6 Start on fundamentals, 7–12 Work
+  the priorities, 13–16 Address the gaps, 17–20 Build on your strengths. Cut-offs are stored as
+  shares of the maximum (35%, 65%, 85%) so they hold if statements are added or removed.
 - **Results** are re-scored on the server and stored with the lead, answer by answer.
 
 ## Design tokens
@@ -472,6 +499,7 @@ breaks when it is switched off.
 - `david-shavzin-speaking.jpg` — David at the Morehouse podium, his full-size original (Speaking &
   Media hero). `david-shavzin-speaking-headshot.jpg` — his default speaking headshot, full size:
   the picture on any engagement card with no photo or logo.
+- `public/images/share.jpg` — the picture shown when a page is shared (a crop of the home page photo).
 - `public/images/speaking/` — the organizations' logos, the Morehouse and National Salon Suites
   card pictures (crops of David's photo and of a frame of the clip), and the podcast episode's
   artwork as supplied. The nine logos from the previous site are that site's files; the Exit
@@ -498,19 +526,15 @@ David's decisions:
   attorney's review (governing law is set to Georgia). The policy's description of ConvertBox
   should be checked against ConvertBox's own documentation, and the attorney should say whether
   visitors need to be asked before it loads.
-- **Page copy, his bio and the three featured speaking engagements** follow the deck, which marks
-  them "proposed".
-- **Speaking engagements:** talk titles and dates for the organizations that have only a name and
-  logo; and whether "Atlanta Airport Chamber" (the deck's wording) should read "The ATL Airport
-  Chamber", as the organization's own site and logo do.
+- **Speaking engagements:** the year of the Financial Planning Association talk (highlighted in his
+  list); logos for the Georgia Micro Enterprise Network, SHRM and Rotary.
 - **Client quotes** are loaded but hidden until he approves each one in the admin.
-- **Self-assessment:** his final fifteen statements, and confirmation of the score bands.
-- **Blog topics:** whether to move from the ten existing categories to the deck's seven.
-- **Newsletter:** the blog's "Stay on The Value Track" band links to LinkedIn until he chooses
-  between the LinkedIn newsletter and an email list.
 - **Logo and photographs:** the official logo file and full-size originals of the six photos.
 
-Not built: analytics, and editing of service-page text and form fields from the admin.
+After launch: search-engine set-up, tagging and Google Analytics reporting, email sending, and the menu
+of the Insights site, which can only be pointed here once the domain has moved.
+
+Not built: editing of form fields from the admin.
 
 ## Original design reference
 

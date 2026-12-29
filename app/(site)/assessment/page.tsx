@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import AssessmentTool from '@/components/AssessmentTool';
 import PageHero from '@/components/PageHero';
+import { ASSESSMENT_TITLE } from '@/lib/assessment';
 import { getAssessment, getSiteSettings } from '@/lib/cms';
 
 export const metadata: Metadata = {
-  title: 'Business Readiness Self-Assessment',
+  title: `${ASSESSMENT_TITLE} Self-Assessment`,
   description: 'Take a quick self-assessment of your business and personal readiness.',
   alternates: { canonical: '/assessment/' },
 };
@@ -22,7 +23,7 @@ export default async function AssessmentPage() {
       <div className="print:hidden">
         <PageHero
           eyebrow="Self-Assessment"
-          title="How ready is your business for its next chapter?"
+          title={ASSESSMENT_TITLE}
           intro="Take a quick self-assessment of your business and personal readiness. Identify the areas that deserve attention and, if helpful, discuss your results with us."
         />
       </div>

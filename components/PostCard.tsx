@@ -3,18 +3,9 @@ import Link from 'next/link';
 import type { SitePostSummary } from '@/lib/cms';
 import { TrendingUpIcon } from './icons';
 
-/** "December 4, 2026" — in Atlanta's time zone, so a post never shows the wrong day. */
-export function formatPostDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'America/New_York',
-  });
-}
-
-// One post on the blog page: picture, topic, title, summary and date. The whole
-// card is the link; the title carries it so screen readers hear the title once.
+// One post on the blog page: picture, topic, title and summary. The whole card is
+// the link; the title carries it so screen readers hear the title once. Posts are
+// shown without their dates, as David asked; the dates still set their order.
 export default function PostCard({
   post,
   headingLevel: Heading = 'h3',
@@ -59,9 +50,6 @@ export default function PostCard({
           </Link>
         </Heading>
         <p className="line-clamp-3 text-[15.5px] leading-[1.7]">{post.excerpt}</p>
-        <p className="mt-auto pt-5 text-[14px]">
-          <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-        </p>
       </div>
     </article>
   );

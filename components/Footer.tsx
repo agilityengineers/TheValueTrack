@@ -108,7 +108,6 @@ export default function Footer({ settings }: { settings: SiteSettingsData }) {
         </div>
       </div>
       <div className="border-t border-white/10">
-        {/* TODO: add a Newsletter link here once David chooses its destination (deck slide 53). */}
         <div className="mx-auto flex max-w-shell flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-[22px] text-[13px] text-footer-fine">
           <p>Copyright © 2010 – {new Date().getFullYear()} The Value Track. All rights reserved.</p>
           <ul className="flex gap-6">

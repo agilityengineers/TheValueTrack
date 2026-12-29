@@ -5,12 +5,14 @@
  *   npm run import:wordpress -- --source https://old.example.com --cache ./.wp-cache
  *
  * What it does, for every published post:
- *   1. reads the post, its categories and its featured image from the WordPress REST API;
+ *   1. reads the post and its featured image from the WordPress REST API;
  *   2. cleans the formatting (inline colours and fonts, empty paragraphs, typed "•" bullets,
  *      skipped heading levels) without changing any of the words;
  *   3. converts the post into the format the admin's editor stores;
  *   4. checks that the converted post contains exactly the same text as the original;
  *   5. saves a web-sized copy of the featured image under public/wp-content/uploads/.
+ *
+ * Posts are filed under the topics in lib/blogTopics.ts, not under their WordPress categories.
  *
  * The result is payload/seed-data/blog.json. The site reads that file two ways: it is loaded
  * into the database the first time the admin starts, and it is what the blog shows when no
@@ -23,6 +25,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 
+import { BLOG_TOPICS, topicsForPost } from '../lib/blogTopics';
 import config from '../payload.config';
 
 // ---------------------------------------------------------------------------
@@ -40,8 +43,8 @@ const ROOT = process.cwd();
 const OUT_FILE = path.join(ROOT, 'payload/seed-data/blog.json');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 
-/** The three posts David's deck names as featured, with the line it gives each card (slide 45). */
-const FEATURED = new Map([
+/** The line David's deck gives the card of three posts (slide 45), in place of their excerpt. */
+const CARD_LINES = new Map([
   ['your-company-is-losing-value', 'Why everyday decisions influence future value.'],
   ['the-election-came-and-went-your-business-needs-to-keep-moving', 'Keep moving despite uncertainty.'],
   ['business-valuation-reality-what-is-my-business-worth-and-why', 'Understand the factors behind what your business is worth.'],
@@ -64,12 +67,10 @@ type WpPost = {
   title: { rendered: string };
   content: { rendered: string };
   excerpt: { rendered: string };
-  categories: number[];
   _embedded?: {
     'wp:featuredmedia'?: { source_url?: string; alt_text?: string }[];
   };
 };
-type WpCategory = { id: number; name: string; slug: string; count: number };
 
 async function cached<T>(name: string, load: () => Promise<T>): Promise<T> {
   if (CACHE) {
@@ -451,24 +452,7 @@ async function saveImage(sourceUrl: string): Promise<SavedImage> {
 async function main() {
   console.log(`Reading the blog from ${SOURCE}${CACHE ? ` (cache: ${CACHE})` : ''}\n`);
 
-  const [wpPosts, wpCategories] = await Promise.all([
-    cached('posts.json', () => fetchAll<WpPost>('posts?_embed=wp:featuredmedia&status=publish')),
-    cached('categories.json', () => fetchAll<WpCategory>('categories')),
-  ]);
-
-  // Categories keep their addresses. Their names lose the "1. " … "8. " ordering
-  // prefixes, which become the order instead.
-  const used = new Set(wpPosts.flatMap((post) => post.categories));
-  const topics = wpCategories
-    .filter((category) => used.has(category.id))
-    .map((category) => {
-      const name = decode(category.name);
-      const prefix = name.match(/^(\d+)\.\s*/);
-      return { id: category.id, name: name.replace(/^\d+\.\s*/, ''), slug: category.slug, order: prefix ? Number(prefix[1]) : 0 };
-    })
-    .sort((a, b) => (a.order || 99) - (b.order || 99) || a.name.localeCompare(b.name))
-    .map((topic, index) => ({ ...topic, order: index + 1 }));
-  const topicSlug = new Map(topics.map((topic) => [topic.id, topic.slug]));
+  const wpPosts = await cached('posts.json', () => fetchAll<WpPost>('posts?_embed=wp:featuredmedia&status=publish'));
 
   const editorConfig = await editorConfigFactory.default({ config: await config });
   const knownPaths = new Set(wpPosts.map((post) => `/${post.slug}/`));
@@ -512,9 +496,10 @@ async function main() {
       title: tidy(decode(wp.title.rendered)),
       slug: wp.slug,
       publishedAt: `${wp.date_gmt}.000Z`,
-      excerpt: FEATURED.get(wp.slug) || manualExcerpt || makeExcerpt(state.root),
-      topics: wp.categories.map((id) => topicSlug.get(id)).filter(Boolean),
-      featured: FEATURED.has(wp.slug),
+      excerpt: CARD_LINES.get(wp.slug) || manualExcerpt || makeExcerpt(state.root),
+      topics: topicsForPost(wp.slug),
+      // The newest posts lead the blog page; none is featured from the start.
+      featured: false,
       image: image ? { src: image.src, width: image.width, height: image.height, alt: tidy(media?.alt_text || '') } : null,
       content: state,
     });
@@ -529,7 +514,7 @@ async function main() {
   const json = [
     '{',
     `"source": ${JSON.stringify(SOURCE)},`,
-    `"topics": ${JSON.stringify(topics.map(({ name, slug, order }) => ({ name, slug, order })))},`,
+    `"topics": ${JSON.stringify(BLOG_TOPICS)},`,
     '"posts": [',
     posts.map((post) => JSON.stringify(post)).join(',\n'),
     ']',
@@ -540,8 +525,8 @@ async function main() {
 
   const images = [...savedImages.values()];
   const mb = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
-  console.log(`Posts        ${posts.length} (${posts.filter((p) => p.featured).length} featured)`);
-  console.log(`Topics       ${topics.map((t) => t.name).join(' · ')}`);
+  console.log(`Posts        ${posts.length}`);
+  console.log(`Topics       ${BLOG_TOPICS.map((t) => t.name).join(' · ')}`);
   console.log(`Images       ${images.length} files, ${mb(images.reduce((n, i) => n + i.originalBytes, 0))} → ${mb(images.reduce((n, i) => n + i.bytes, 0))}`);
   console.log(`Lists made   ${report.lists} (from lines typed with “•”)`);
   console.log(`Headings     ${report.headingsToText} over-long headings turned into bold paragraphs`);

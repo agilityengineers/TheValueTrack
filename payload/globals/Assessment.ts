@@ -37,7 +37,7 @@ export const Assessment: GlobalConfig = {
       labels: { singular: 'Band', plural: 'Bands' },
       admin: {
         description:
-          'A score falls in the band with the highest “from” percentage it reaches. For example, 7 of 10 is 70%.',
+          'A score falls in the band with the highest “from” percentage it reaches. For example, 13 of 20 is 65%.',
       },
       fields: [
         {

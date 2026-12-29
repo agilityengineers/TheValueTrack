@@ -59,6 +59,12 @@ export const siteUrl = 'https://getonthevaluetrack.com';
 // The Privacy Policy describes this tool: change the two together.
 export const convertBoxId = '2a294b80-4878-4fcf-8b70-f0d12571057c';
 
+// Google Tag Manager, carried over from the previous site. The container holds one
+// tag, Google Analytics. It loads only on the live site (components/TagManager.tsx).
+// Set it to '' to switch it off. The Privacy Policy describes this tool: change
+// the two together.
+export const tagManagerId = 'GTM-KJDN5GX4';
+
 // The contact details the site ships with. Pages read the current ones from the
 // admin (Site settings, through lib/cms.ts); these are for the few places that
 // state them in fixed text, such as the legal pages.

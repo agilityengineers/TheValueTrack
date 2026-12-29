@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import {
+  ASSESSMENT_TITLE,
   scoreAssessment,
   validateAssessmentContact,
   type AssessmentBand,
@@ -304,7 +305,7 @@ export default function AssessmentTool({
               />
               <p className={`mb-3 ${eyebrow} !text-[12px]`}>Your Result</p>
               <h2 className="mb-7 font-display text-[26px] font-semibold leading-snug text-ink">
-                Business readiness check
+                {ASSESSMENT_TITLE}
               </h2>
 
               <div className="mb-9 flex flex-wrap items-center gap-x-9 gap-y-5 rounded-md bg-brand-tint px-8 py-7 print:border print:border-line">

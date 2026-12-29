@@ -4,17 +4,6 @@ import { images } from '@/lib/site';
 import ClipPlayer from './ClipPlayer';
 import { ExternalLinkIcon } from './icons';
 
-function formatDate(date: string) {
-  const [year, month] = date.split('-').map(Number);
-  if (!year) return date;
-  if (!month) return String(year);
-  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
 // One appearance. Every card is complete whatever media exists for it; the
 // visual is chosen in this order: a photo from the event, the organization's
 // logo, then David's default speaking headshot — a close-up with no
@@ -25,6 +14,8 @@ function formatDate(date: string) {
 // site plays from a button over the picture.
 export default function EngagementCard({ engagement }: { engagement: SiteEngagement }) {
   const { organization, title, type, date, website, mediaUrl, clip, photo, logo } = engagement;
+  // David gives each engagement by its year, so only the year is shown.
+  const year = date?.slice(0, 4);
   const showLogo = !photo && Boolean(logo);
   // The link icon stays on the same line as the name's last word.
   const nameStart = organization.slice(0, organization.lastIndexOf(' ') + 1);
@@ -80,9 +71,9 @@ export default function EngagementCard({ engagement }: { engagement: SiteEngagem
           )}
         </h3>
         {title && <p className="mt-2 text-[15.5px] leading-[1.7]">{title}</p>}
-        {(date || mediaUrl) && (
+        {(year || mediaUrl) && (
           <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-5 text-[14px]">
-            {date && <time dateTime={date}>{formatDate(date)}</time>}
+            {year && <time dateTime={year}>{year}</time>}
             {mediaUrl && (
               <a
                 href={mediaUrl}

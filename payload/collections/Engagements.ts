@@ -60,7 +60,7 @@ export const Engagements: CollectionConfig = {
         {
           name: 'date',
           type: 'date',
-          admin: { date: { pickerAppearance: 'dayOnly' }, description: 'Optional.' },
+          admin: { date: { pickerAppearance: 'dayOnly' }, description: 'Optional. The website shows the year only.' },
         },
       ],
     },

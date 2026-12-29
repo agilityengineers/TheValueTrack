@@ -2,6 +2,7 @@ import { withPayload } from '@payloadcms/next/withPayload';
 import type { NextConfig } from 'next';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { RETIRED_TOPICS } from './lib/blogTopics';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -32,12 +33,18 @@ const nextConfig: NextConfig = {
   async redirects() {
     const to = (source: string, destination: string) => ({ source, destination, permanent: true });
     return [
-      // Category pages are now topic filters on the blog. Two categories were
-      // renamed on the old site; posts still link to their old names.
-      to('/category/exit-succession/', '/blog/?topic=exit-planning-succession-planning'),
-      to('/category/business-process-improvement-iso/', '/blog/?topic=building-business-value'),
-      to('/category/:slug/page/:page/', '/blog/?topic=:slug'),
-      to('/category/:slug/', '/blog/?topic=:slug'),
+      // Category pages are now topic filters on the blog, under new names. Two
+      // categories were already renamed on the old site; posts still link to them.
+      ...[
+        ...RETIRED_TOPICS,
+        { slug: 'exit-succession', to: 'value-growth-exit-planning' },
+        { slug: 'business-process-improvement-iso', to: 'value-growth-exit-planning' },
+      ].flatMap(({ slug, to: topic }) => {
+        const destination = topic ? `/blog/?topic=${topic}` : '/blog/';
+        return [to(`/category/${slug}/`, destination), to(`/category/${slug}/page/:page/`, destination)];
+      }),
+      to('/category/:slug/page/:page/', '/blog/'),
+      to('/category/:slug/', '/blog/'),
       to('/blog/page/:page/', '/blog/'),
       to('/tag/:slug/', '/blog/'),
       to('/author/:name/', '/about-us/'),

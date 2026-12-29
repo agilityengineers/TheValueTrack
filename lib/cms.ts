@@ -432,9 +432,9 @@ function postImage(doc: PostFields): SitePostImage | undefined {
 }
 
 function toSummary(doc: PostFields): SitePostSummary {
+  // In the order set on the post: the first is its main topic, shown on its card.
   const topics = (doc.topics ?? [])
     .filter((topic): topic is Topic => typeof topic === 'object' && topic !== null)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     .map(({ name, slug }) => ({ name, slug }));
   return {
     slug: doc.slug,
@@ -463,7 +463,10 @@ function snapshotSummary(post: SnapshotPost, blog: BlogSnapshot): SitePostSummar
     title: post.title,
     excerpt: post.excerpt,
     date: post.publishedAt,
-    topics: blog.topics.filter((topic) => post.topics.includes(topic.slug)).map(({ name, slug }) => ({ name, slug })),
+    topics: post.topics.flatMap((slug) => {
+      const topic = blog.topics.find((item) => item.slug === slug);
+      return topic ? [{ name: topic.name, slug }] : [];
+    }),
     image: post.image ? { ...post.image, alt: '' } : undefined,
     featured: post.featured,
   };

@@ -894,7 +894,7 @@ export interface InquiryBlock {
   blockType: 'inquiry';
 }
 /**
- * David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived. The three articles at the top of the blog page are chosen under Blog front page.
+ * David’s own writing. Save a draft at any time; a post appears on the site once it is published and its date has arrived. The three newest posts lead the blog page, unless others are chosen under Blog front page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
@@ -940,6 +940,9 @@ export interface Post {
    */
   publishedAt: string;
   featured?: boolean | null;
+  /**
+   * The first one is shown on the post’s card. Drag to reorder.
+   */
   topics?: (number | Topic)[] | null;
   author?: string | null;
   /**
@@ -991,7 +994,7 @@ export interface Engagement {
   website?: string | null;
   type: 'Speaking' | 'Podcast' | 'Panel' | 'Workshop';
   /**
-   * Optional.
+   * Optional. The website shows the year only.
    */
   date?: string | null;
   /**
@@ -1930,7 +1933,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * The three articles that lead the blog page, in this order. Drag a row by its handle to reorder it. A post appears here once it is published and its date has arrived.
+ * Leave this empty and the three newest posts lead the blog page. To feature others, choose them here, in the order they should appear. Drag a row by its handle to reorder it. A post appears here once it is published and its date has arrived.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "blog-front-page".
@@ -1970,7 +1973,7 @@ export interface Assessment {
     id?: string | null;
   }[];
   /**
-   * A score falls in the band with the highest “from” percentage it reaches. For example, 7 of 10 is 70%.
+   * A score falls in the band with the highest “from” percentage it reaches. For example, 13 of 20 is 65%.
    */
   bands: {
     label: string;
@@ -2015,6 +2018,15 @@ export interface SeedState {
     | boolean
     | null;
   siteSettings?: boolean | null;
+  contentUpdates?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2130,6 +2142,7 @@ export interface SeedStateSelect<T extends boolean = true> {
   frontPage?: T;
   pageSlugs?: T;
   siteSettings?: T;
+  contentUpdates?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
