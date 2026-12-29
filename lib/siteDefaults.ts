@@ -29,6 +29,10 @@ export const links = {
   insights: 'https://insights.getonthevaluetrack.com',
   // Complimentary 30-minute conversation — the same link the previous site used.
   booking: 'https://calendly.com/david-getonthevaluetrack/30min',
+  // The sign-up form for David's email newsletter, hosted by MailerLite. Every
+  // newsletter button on the site uses this address; the footer's link is edited
+  // in the admin (Site settings). The Privacy Policy describes this service.
+  newsletter: 'https://preview.mailerlite.io/forms/2630463/207404580523214787/share',
 } as const;
 
 export const tagline = 'Strategy Today, A More Valuable Tomorrow.';
@@ -101,6 +105,7 @@ export const defaultSiteSettings: SiteSettingsData = {
         { label: 'FAQ', href: routes.faq },
         { label: 'Self-Assessment', href: routes.assessment },
         { label: 'Insights', href: links.insights },
+        { label: 'Newsletter', href: links.newsletter },
       ],
     },
   ],

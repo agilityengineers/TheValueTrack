@@ -14,7 +14,7 @@ export const BlogFrontPage: GlobalConfig = {
   admin: {
     group: 'Blog',
     description:
-      'The three articles that lead the blog page, in this order. Drag a row by its handle to reorder it. A post appears here once it is published and its date has arrived.',
+      'Leave this empty and the three newest posts lead the blog page. To feature others, choose them here, in the order they should appear. Drag a row by its handle to reorder it. A post appears here once it is published and its date has arrived.',
     preview: () => '/blog/',
   },
   access: {

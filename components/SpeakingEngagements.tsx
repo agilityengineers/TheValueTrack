@@ -9,7 +9,7 @@ import SpeakingCatalog from './SpeakingCatalog';
 // are not repeated in the catalog directly beneath it.
 export default async function SpeakingEngagements({
   featured: featuredHeading = { eyebrow: 'Featured', title: 'Featured engagements', sub: 'Selected examples of presentations and conversations.' },
-  catalog = { eyebrow: 'Appearances & Media', title: 'Explore appearances and media.' },
+  catalog = { eyebrow: 'Appearances & Media', title: 'A sampling of appearances and media' },
 }: {
   featured?: { eyebrow?: string | null; title: string; sub?: string | null };
   catalog?: { eyebrow?: string | null; title: string };

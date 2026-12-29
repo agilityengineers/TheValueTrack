@@ -12,9 +12,10 @@
 // start-up can read it as well as the site.
 
 import type { Page } from '@/payload-types';
+import { ASSESSMENT_TITLE, assessmentStatements } from '../assessment';
 import { faqGroups } from '../faq';
 import { routes, tagline } from '../siteDefaults';
-import { speakingTopics } from '../speaking';
+import { speakingOneSheet, speakingTopics } from '../speaking';
 
 export type PageSection = NonNullable<Page['layout']>[number];
 
@@ -35,7 +36,10 @@ const STRENGTHS = {
 };
 
 const FIRM_INTRO =
-  'Founded in 2000, The Value Track is a boutique value growth and exit advisory firm based in the Atlanta area. We help privately held business owners build value and navigate ownership transitions, combining strategic consulting with hands-on M&A experience.';
+  'Founded in 2000, The Value Track partners with business owners to build business value and navigate ownership transitions, combining decades of value growth consulting and sell-side M&A experience. We help owners maximize the value of their life’s work and, when they are ready, lead them through the entire sale process to a successful closing.';
+
+// Six of the self-assessment's twenty statements, as a taste of it on the home page.
+const SAMPLE_STATEMENTS = [0, 5, 7, 11, 13, 19].map((index) => ({ text: assessmentStatements[index] }));
 
 const CONVERSATION_INTRO =
   'Whether you want to increase business value, explore succession or discuss selling your company, we welcome a confidential conversation.';
@@ -181,19 +185,12 @@ const home: BuiltInPage = {
       title: 'What owners value about working with us',
     },
     {
-      // Slide 12. The statements are six of the ten in the deck's draft (slide 54).
+      // Slide 12, with David's own title.
       blockType: 'split',
       eyebrow: 'Self-Assessment',
-      title: 'How ready is your business for its next chapter?',
+      title: ASSESSMENT_TITLE,
       body: 'Take a quick self-assessment of your business and personal readiness. Identify the areas that deserve attention and, if helpful, discuss your results with us.',
-      checklist: [
-        { text: 'Financial reports are reliable and timely.' },
-        { text: 'Leadership can operate without me.' },
-        { text: 'Customer concentration is manageable.' },
-        { text: 'Key processes are documented.' },
-        { text: 'I understand what drives business value.' },
-        { text: 'My personal financial and transition goals are clear.' },
-      ],
+      checklist: SAMPLE_STATEMENTS,
       cta: { label: 'Take the Self-Assessment', href: routes.assessment },
       ctaStyle: 'button',
       media: 'photo',
@@ -513,7 +510,7 @@ const about: BuiltInPage = {
       blockType: 'founder',
       eyebrow: 'Founder',
       name: 'David Shavzin',
-      bio: 'David brings 12 years of corporate M&A, finance and operations experience and more than 25 years advising business owners. He co-founded XPX Atlanta and served as its president, and is a past president of IMC Georgia.',
+      bio: 'David has spent over 25 years helping business owners build value and execute successful ownership transitions, following 12 years in M&A, finance, and operations with a $20 billion global corporation. He is a co-founder and past president of Exit Planning Exchange (XPX) Atlanta and past president of the Institute of Management Consultants – Georgia.',
       image: { builtIn: 'davidHeadshot', alt: 'David Shavzin' },
       cta: { label: 'Explore speaking and media', href: routes.speaking },
       linkedinLabel: 'Connect on LinkedIn',
@@ -593,6 +590,7 @@ const speaking: BuiltInPage = {
       sub: 'Presentations can be tailored to your audience and format.',
       style: 'plain',
       cards: speakingTopics.map(({ title, copy }) => ({ title, copy })),
+      cta: { label: 'Download David’s speaking one-sheet (PDF)', href: speakingOneSheet },
       background: 'white',
     },
     {
@@ -601,7 +599,7 @@ const speaking: BuiltInPage = {
       featuredTitle: 'Featured engagements',
       featuredSub: 'Selected examples of presentations and conversations.',
       catalogEyebrow: 'Appearances & Media',
-      catalogTitle: 'Explore appearances and media.',
+      catalogTitle: 'A sampling of appearances and media',
     },
     {
       blockType: 'inquiry',

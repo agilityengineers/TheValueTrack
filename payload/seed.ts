@@ -3,33 +3,23 @@ import { assessmentStatements, DEFAULT_BANDS } from '../lib/assessment';
 import { loadBlogSnapshot } from '../lib/blogSnapshot';
 import { builtInPages } from '../lib/pages/builtIn';
 import { defaultSiteSettings } from '../lib/siteDefaults';
+import { applyContentUpdates } from './contentUpdates';
+import { engagementData } from './engagementData';
 import { FRONT_PAGE_SLOTS } from './globals/BlogFrontPage';
-import { engagements as startingEngagements, type Engagement } from '../lib/speaking';
+import { engagements as startingEngagements } from '../lib/speaking';
 
 // First-run content. Runs when the admin starts against a database: anything
 // not yet loaded is loaded once, and the SeedState global records it so it is
 // never loaded again — even if the content is later deleted on purpose.
 
-// The starting engagements are the list in lib/speaking.ts — the same list the
-// page shows when no database is connected.
-const engagementData = (item: Engagement) => ({
-  organization: item.organization,
-  title: item.title,
-  type: item.type,
-  // A year and month alone ("2026-10") is stored as the first of that month.
-  date: item.date ? (item.date.length === 7 ? `${item.date}-01` : item.date) : undefined,
-  website: item.website,
-  mediaUrl: item.mediaUrl,
-  bundledPhoto: item.photo,
-  bundledLogo: item.logo,
-  bundledClip: item.clip,
-  featured: item.featured,
-  visible: item.approved,
-});
-
-// The three engagements the first version of the site loaded, by organization.
-// On a database that already has them, only their missing details are filled in.
-const FIRST_ENGAGEMENTS = new Set(['Vistage', 'National Salon Suites Conference', 'Atlanta Airport Chamber']);
+// The three engagements the first version of the site loaded, by id in
+// lib/speaking.ts, with the organization's name at the time. On a database that
+// already has them, only their missing details are filled in.
+const FIRST_ENGAGEMENTS = new Map([
+  ['vistage', 'Vistage'],
+  ['national-salon-suites-conference', 'National Salon Suites Conference'],
+  ['atlanta-airport-chamber', 'Atlanta Airport Chamber'],
+]);
 
 // The details added to the starting engagements after the first version.
 const ADDED_DETAILS = ['website', 'bundledPhoto', 'bundledLogo', 'bundledClip'] as const;
@@ -122,6 +112,9 @@ export async function seedIfNeeded(payload: Payload) {
     await seedFrontPage(payload);
     await mark('frontPage');
   }
+
+  // Last, so content loaded by an earlier version of the site is complete before it is brought up to date.
+  await applyContentUpdates(payload, state.contentUpdates);
 }
 
 /**
@@ -216,7 +209,7 @@ async function addEngagementMedia(payload: Payload) {
     const data = engagementData(engagement);
     const { docs } = await payload.find({
       collection: 'engagements',
-      where: { organization: { equals: engagement.organization } },
+      where: { organization: { equals: FIRST_ENGAGEMENTS.get(engagement.id) ?? engagement.organization } },
       limit: 1,
       depth: 0,
     });
@@ -235,7 +228,7 @@ async function addEngagementMedia(payload: Payload) {
         await payload.update({ collection: 'engagements', id: existing.id, data: missing, context });
         updated += 1;
       }
-    } else if (!FIRST_ENGAGEMENTS.has(engagement.organization)) {
+    } else if (!FIRST_ENGAGEMENTS.has(engagement.id)) {
       await payload.create({ collection: 'engagements', data, context });
       created += 1;
     }

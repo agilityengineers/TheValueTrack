@@ -129,7 +129,8 @@ const sections = ({ email, phone }: ContactLinks): LegalSection[] => [
     body: (
       <p>
         This site links to, and in places uses, websites and services operated by others, such as
-        our scheduling provider, the service that displays our promotional messages, and LinkedIn.
+        our scheduling and newsletter providers, the service that displays our promotional
+        messages, and LinkedIn.
         We do not control those services and are not responsible for their content, availability
         or practices.
       </p>

@@ -2,8 +2,8 @@ import type { CollectionConfig } from 'payload';
 import { anyone, isLoggedIn } from '../access';
 import { revalidatePaths } from '../hooks/revalidate';
 
-// Blog topics. They start as the categories from the WordPress blog, with the
-// same addresses, and can be renamed, merged or added to here.
+// Blog topics. They start as David's six (lib/blogTopics.ts) and can be renamed,
+// merged or added to here.
 export const Topics: CollectionConfig = {
   slug: 'topics',
   admin: {

@@ -5,8 +5,9 @@ import { notFound } from 'next/navigation';
 import ArrowLink from '@/components/ArrowLink';
 import CmsPage, { cmsPageMetadata } from '@/components/CmsPage';
 import ConversationBand from '@/components/ConversationBand';
+import NewsletterCard from '@/components/NewsletterCard';
 import PostBody from '@/components/PostBody';
-import PostCard, { formatPostDate } from '@/components/PostCard';
+import PostCard from '@/components/PostCard';
 import { SYSTEM_PAGE_SLUGS } from '@/lib/builtIn';
 import { getPageIndex, getPost, getPostIndex, getRelatedPosts } from '@/lib/cms';
 import { images, routes, siteUrl } from '@/lib/site';
@@ -123,19 +124,13 @@ export default async function PostPage({ params }: Props) {
             <h1 className="max-w-[900px] text-balance font-display text-[clamp(30px,4.2vw,46px)] font-bold leading-[1.14] tracking-[-0.01em] text-ink">
               {post.title}
             </h1>
-            {/* One line on a wide screen; author above date on a phone, so no separator is left dangling. */}
-            <p className="mt-6 flex flex-col gap-x-3 gap-y-1 text-[16px] sm:flex-row">
+            {/* Posts are shown without their dates, as David asked; search engines and the feed still get them. */}
+            <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-[16px]">
               <span>
                 By <span className="font-semibold text-ink">{post.author}</span>
               </span>
-              <span aria-hidden className="hidden sm:inline">
-                ·
-              </span>
-              <span className="flex gap-x-3">
-                <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-                <span aria-hidden>·</span>
-                <span>{post.minutes} min read</span>
-              </span>
+              <span aria-hidden>·</span>
+              <span>{post.minutes} min read</span>
             </p>
           </div>
         </header>
@@ -191,6 +186,8 @@ export default async function PostPage({ params }: Props) {
                   </ul>
                 </footer>
               )}
+
+              <NewsletterCard />
             </div>
 
             <aside aria-label="About the author" className="desk:pt-1">
@@ -207,8 +204,8 @@ export default async function PostPage({ params }: Props) {
                 </p>
                 <p className="mb-3 font-display text-[19px] font-semibold text-ink">David Shavzin</p>
                 <p className="mb-5 text-[15px] leading-[1.7]">
-                  David brings 12 years of corporate M&amp;A, finance and operations experience and more than
-                  25 years advising business owners.
+                  David has spent over 25 years helping business owners build value and execute
+                  successful ownership transitions.
                 </p>
                 <ArrowLink href={routes.about}>About The Value Track</ArrowLink>
               </div>

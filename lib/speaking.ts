@@ -25,7 +25,7 @@ export type Engagement = {
   /** Talk title or topic, where one is known. */
   title?: string;
   type: EngagementType;
-  /** ISO date, or year and month: "2026-10-14" or "2026-10". */
+  /** ISO date, or as much of it as is known: "2026-10-14", "2026-10" or "2026". The card shows the year. */
   date?: string;
   /** The organization's own website; its name and logo on the card link to it. */
   website?: string;
@@ -44,17 +44,17 @@ export type Engagement = {
 
 const LOGOS = '/images/speaking';
 
-// The first three are the deck's featured engagements. The podcast and the
-// Morehouse entry are David's additions; the last eight are the organizations
-// whose logos were on the previous site's speaking page, in that page's order.
-// Talk titles are shown only where David supplied one — the rest are added in
-// the admin as he recalls them.
+// The list David supplied on December 21, 2026: his organizations, years and talk
+// titles, word for word, newest first. The two without a title (the Georgia
+// Association of Business Brokers and The Georgia Society of CPAs) are his too.
+// Three entries have no logo yet, so their cards show his speaking headshot.
 export const engagements: Engagement[] = [
   {
     id: 'vistage',
     organization: 'Vistage',
-    title: 'Value growth, valuation and exit readiness.',
+    title: 'Think Like a Buyer. Maximize Your Business Value. Plan Your Exit.',
     type: 'Speaking',
+    date: '2026',
     website: 'https://www.vistage.com/',
     // The logo shown on the previous site's speaking page.
     logo: `${LOGOS}/vistage-logo.jpg`,
@@ -62,10 +62,23 @@ export const engagements: Engagement[] = [
     approved: true,
   },
   {
+    id: 'morehouse-innovation-entrepreneurship-center',
+    organization: 'Morehouse Innovation & Entrepreneurship Center (MIEC)',
+    title: 'Financial Readiness: Capital Strategy and Exit Planning… Company Value',
+    type: 'Speaking',
+    date: '2026',
+    website: 'https://miecenter.org/',
+    // The page's opening photograph, cropped to the card's shape.
+    photo: `${LOGOS}/miec-podium.jpg`,
+    featured: false,
+    approved: true,
+  },
+  {
     id: 'national-salon-suites-conference',
     organization: 'National Salon Suites Conference',
-    title: 'Exit Strategy and What It’s Worth.',
+    title: 'Think Like a Buyer. Maximize Your Business Value. Plan Your Exit.',
     type: 'Speaking',
+    date: '2026',
     website: 'https://nationalsalonsuitesconference.com/',
     // A frame from the clip, cropped to the card's shape.
     photo: `${LOGOS}/nssc-clip-card.jpg`,
@@ -75,37 +88,44 @@ export const engagements: Engagement[] = [
   },
   {
     id: 'atlanta-airport-chamber',
-    organization: 'Atlanta Airport Chamber',
+    organization: 'The ATL Airport Chamber',
     title: 'What’s Keeping Your Business from Growing?',
     type: 'Speaking',
+    date: '2026',
     website: 'https://airportchamber.com/',
     logo: `${LOGOS}/atl-airport-chamber-logo.jpg`,
     featured: true,
     approved: true,
   },
   {
-    id: 'business-infrastructure-podcast',
-    organization: 'Business Infrastructure Podcast',
-    title: 'Episode 061: The One Thing You Need to Know About Exit Planning.',
-    type: 'Podcast',
-    // The episode's air date, from its page.
-    date: '2019-09-01',
-    website:
-      'https://www.eqbsystems.com/podcast/061-the-one-thing-you-need-to-know-about-exit-planning-david-shavzin/',
-    mediaUrl:
-      'https://www.eqbsystems.com/podcast/061-the-one-thing-you-need-to-know-about-exit-planning-david-shavzin/',
-    // The episode's artwork is all text, so it is shown whole, like a logo.
-    logo: `${LOGOS}/business-infrastructure-podcast-061.webp`,
+    id: 'georgia-micro-enterprise-network',
+    organization: 'Georgia Micro Enterprise Network',
+    title: 'A Roadmap to a Successful Sale, From Evaluation to Closing',
+    type: 'Speaking',
+    date: '2026',
     featured: false,
     approved: true,
   },
   {
-    id: 'morehouse-innovation-entrepreneurship-center',
-    organization: 'Morehouse Innovation & Entrepreneurship Center',
+    id: 'exit-planning-exchange',
+    organization: 'Exit Planning Exchange (XPX)',
+    title: 'Engaging the Owner on the Exit Topic Before it Becomes Urgent',
     type: 'Speaking',
-    website: 'https://miecenter.org/',
-    // The page's opening photograph, cropped to the card's shape.
-    photo: `${LOGOS}/miec-podium.jpg`,
+    date: '2025',
+    website: 'https://www.exitplanningexchange.com/',
+    // The national logo, without a chapter name.
+    logo: `${LOGOS}/xpx-logo.jpg`,
+    featured: false,
+    approved: true,
+  },
+  {
+    id: 'exit-planning-exchange-atlanta',
+    organization: 'Exit Planning Exchange Atlanta (XPX)',
+    title: 'The Win-Win of the Collaborative Advisory Approach',
+    type: 'Speaking',
+    date: '2025',
+    website: 'https://www.exitplanningexchange.com/',
+    logo: `${LOGOS}/xpx-logo.jpg`,
     featured: false,
     approved: true,
   },
@@ -120,56 +140,114 @@ export const engagements: Engagement[] = [
   },
   {
     id: 'atlanta-bar-association',
-    organization: 'Atlanta Bar Association',
+    organization: 'Atlanta Bar Association (SPSF)',
+    title: 'Yes, You Can Build Your Firm to Sell',
     type: 'Speaking',
+    date: '2024',
     website: 'https://www.atlantabar.org/',
     logo: `${LOGOS}/atlanta-bar-association-logo.jpg`,
     featured: false,
     approved: true,
   },
   {
-    id: 'financial-planning-association',
-    organization: 'Financial Planning Association',
+    id: 'xpx-atlanta-exit-expo',
+    organization: 'XPX Atlanta Exit Expo Conference',
+    title: 'The Power of Collaborative Advisory Teams.',
     type: 'Speaking',
+    date: '2024',
+    website: 'https://www.exitplanningexchange.com/',
+    logo: `${LOGOS}/xpx-logo.jpg`,
+    featured: false,
+    approved: true,
+  },
+  {
+    id: 'vistage-2024',
+    organization: 'Vistage',
+    title: 'Business Valuation Reality… What is My Company Worth and Why?',
+    type: 'Speaking',
+    date: '2024',
+    website: 'https://www.vistage.com/',
+    logo: `${LOGOS}/vistage-logo.jpg`,
+    featured: false,
+    approved: true,
+  },
+  {
+    id: 'shrm',
+    organization: 'Society for Human Resource Management (SHRM)',
+    title: 'Maximizing Business Value Through Your People… The human capital side of selling your business.',
+    type: 'Speaking',
+    date: '2024',
+    website: 'https://www.shrm.org/',
+    featured: false,
+    approved: true,
+  },
+  {
+    id: 'financial-planning-association',
+    organization: 'Financial Planning Association of Georgia (FPA)',
+    title: 'Exit, Succession, Transition, Retirement Planning',
+    type: 'Speaking',
+    date: '2024',
     website: 'https://www.financialplanningassociation.org/',
     logo: `${LOGOS}/fpa-logo.jpg`,
     featured: false,
     approved: true,
   },
   {
-    id: 'exit-planning-exchange',
-    organization: 'Exit Planning Exchange (XPX)',
+    id: 'naifa-georgia',
+    organization: 'NAIFA Georgia',
+    title: 'Working Toward a Successful Business Exit in Times of Crisis.',
     type: 'Speaking',
-    website: 'https://www.exitplanningexchange.com/',
-    // The national logo, without a chapter name.
-    logo: `${LOGOS}/xpx-logo.jpg`,
+    date: '2020',
+    website: 'https://ga.naifa.org/',
+    logo: `${LOGOS}/naifa-logo.jpg`,
     featured: false,
     approved: true,
   },
   {
     id: 'institute-of-management-consultants-usa',
-    organization: 'Institute of Management Consultants USA',
+    organization: 'Institute of Management Consultants (IMC) National Conference',
+    title: 'Riding the Wealth Transfer Wave - Helping Clients Maximize Their Exit.',
     type: 'Speaking',
+    date: '2019',
     website: 'https://www.imcusa.org/',
     logo: `${LOGOS}/imc-usa-logo.jpg`,
     featured: false,
     approved: true,
   },
   {
-    id: 'naifa',
-    organization: 'NAIFA',
-    type: 'Speaking',
-    website: 'https://www.naifa.org/',
-    logo: `${LOGOS}/naifa-logo.jpg`,
+    id: 'business-infrastructure-podcast',
+    organization: 'Business Infrastructure Podcast',
+    title: 'The One Thing You Need to Know About Exit Planning',
+    type: 'Podcast',
+    date: '2019-09-01',
+    website:
+      'https://www.eqbsystems.com/podcast/061-the-one-thing-you-need-to-know-about-exit-planning-david-shavzin/',
+    mediaUrl:
+      'https://www.eqbsystems.com/podcast/061-the-one-thing-you-need-to-know-about-exit-planning-david-shavzin/',
+    // The episode's artwork is all text, so it is shown whole, like a logo.
+    logo: `${LOGOS}/business-infrastructure-podcast-061.webp`,
     featured: false,
     approved: true,
   },
   {
     id: 'technology-association-of-georgia',
-    organization: 'Technology Association of Georgia',
+    organization: 'Technology Association of Georgia (TAG) CFO Finance Roundtable',
+    title: 'Business Valuation and its Critical Drivers',
     type: 'Speaking',
+    date: '2018',
     website: 'https://www.tagonline.org/',
     logo: `${LOGOS}/tag-logo.jpg`,
+    featured: false,
+    approved: true,
+  },
+  {
+    id: 'naifa',
+    organization: 'NAIFA',
+    title: 'Exit Planning Success.',
+    type: 'Speaking',
+    date: '2015',
+    website: 'https://www.naifa.org/',
+    logo: `${LOGOS}/naifa-logo.jpg`,
     featured: false,
     approved: true,
   },
@@ -179,6 +257,15 @@ export const engagements: Engagement[] = [
     type: 'Speaking',
     website: 'https://www.gscpa.org/',
     logo: `${LOGOS}/gscpa-logo.jpg`,
+    featured: false,
+    approved: true,
+  },
+  {
+    id: 'rotary-clubs',
+    organization: 'Rotary Clubs',
+    title: 'Exit Planning Success',
+    type: 'Speaking',
+    website: 'https://www.rotary.org/',
     featured: false,
     approved: true,
   },
@@ -196,17 +283,29 @@ export const bundledClips: Record<string, { poster: string; picture: [number, nu
   },
 };
 
+// The five signature talks on David's speaking one-sheet, word for word.
 export const speakingTopics = [
   {
-    title: 'Think like a buyer',
-    copy: 'Build transferable value and reduce risk.',
+    title: 'Think Like a Buyer: Maximize the Value of Your Life’s Work',
+    copy: 'Discover what makes a business attractive to buyers, identify what is limiting its value, and make better strategic decisions today - regardless of when you plan to sell.',
   },
   {
-    title: 'Exit strategy & M&A',
-    copy: 'Understand options, preparation and the sale process.',
+    title: 'Exit Planning Is Good Business Strategy',
+    copy: 'Understand why every business owner needs an exit strategy, explore succession and ownership transition options, and take practical steps today to create more choices for tomorrow.',
   },
   {
-    title: 'Business valuation',
-    copy: 'Understand what drives value and how buyers evaluate it.',
+    title: 'What Would a Buyer Pay for Your Business?',
+    copy: 'Separate valuation myths from reality, understand how buyers determine what they will pay, and identify the key financial and nonfinancial factors that influence business value.',
+  },
+  {
+    title: 'Selling Your Business: What No One Tells You',
+    copy: 'Gain an insider’s perspective on the business sale process, understand what buyers expect, and learn how to avoid costly mistakes and achieve a successful transaction.',
+  },
+  {
+    title: 'Better Sale Outcomes Require the Right Advisory Team',
+    copy: 'Learn how to build and leverage a collaborative team of business, financial, legal, tax, and subject matter expert advisors well before a sale to maximize value and improve transaction outcomes.',
   },
 ];
+
+/** David's one-sheet: the five talks, his biography and how to book him. */
+export const speakingOneSheet = '/files/value-track-speaking-flyer.pdf';
