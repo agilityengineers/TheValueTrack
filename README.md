@@ -147,7 +147,7 @@ posts edited most recently, and a short way to everything else.
 | Section | What it holds |
 |---|---|
 | **Website → Pages** | Every page of the site as a list of sections. See [Pages and the page builder](#pages-and-the-page-builder). |
-| **Website → Site settings** | Phone, email, scheduling and LinkedIn addresses; the header's menu, drop-down and button; the footer's tagline and link columns; the closing band shown on most pages and every post. Owners and admins only. A change shows across the whole site at once. |
+| **Website → Site settings** | Phone, email, Calendly and LinkedIn addresses; whether visitors schedule through Calendly or the website form; the header's menu, drop-down and button; the footer's tagline and link columns; the closing band shown on most pages and every post. Owners and admins only. A change shows across the whole site at once. |
 | **Blog → Blog posts** | Posts with drafts, scheduling (a future publish date), topics, featured image, excerpt and search-engine fields. Publishing or editing refreshes the site at once. |
 | **Blog → Blog front page** | Empty by default, so the three newest posts lead the blog page. To feature others, choose up to three here (drag to reorder), each with an optional "Feature until" day. A chosen post shows once it is published and its date has arrived; empty slots are filled with the newest posts unless that is switched off. |
 | **Blog → Topics** | The topic list used by the blog's filter. |
@@ -409,6 +409,19 @@ emailed to `LEAD_NOTIFY_EMAIL`. A hidden field catches automated spam: such subm
 normal-looking reply and are discarded. If the database is unavailable the submission is written
 to the server log, so it is never lost silently.
 
+## Scheduling a conversation
+
+**Website → Site settings → Contact details → How visitors schedule** decides where scheduling leads:
+
+- **Calendly** (the starting choice): the header button, the closing band, the footer link, the booking
+  card and the assessment's "Schedule a Debrief" open David's Calendly page in a new tab.
+- **Website form:** the same five lead to the contact form instead, which offers "Schedule a
+  conversation" as a topic. Requests are saved under **Leads**; until an email sender is set up, no
+  alert is sent, so someone has to check there.
+
+They all ask `schedulingHref` in `lib/siteDefaults.ts`, so they move together. The header button and
+the closing band follow the choice while their "Goes to" is blank; an address entered there wins.
+
 ## Promotional messages (ConvertBox)
 
 `components/ConvertBox.tsx` loads [ConvertBox](https://convertbox.com) on every public page — not
@@ -431,7 +444,7 @@ change there too.
 
 `/assessment/`, "How Sellable is Your Business?" (`components/AssessmentTool.tsx`) runs in three steps on one page: name and email,
 a yes or no for each statement, then the score, the areas answered "no", and the offer of a
-complimentary 30-minute debrief (the Calendly link opens with the visitor's name and email filled
+complimentary 30-minute debrief (on Calendly, the link opens with the visitor's name and email filled
 in). The results print as a one-page sheet.
 
 - **Statements and score bands** are edited in the admin (**Content → Self-assessment**). The twenty

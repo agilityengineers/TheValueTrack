@@ -15,6 +15,7 @@ import {
   LinkedInIcon,
   PhoneIcon,
 } from './icons';
+import SmartLink from './SmartLink';
 
 const NAV_LINK_CLASS =
   'whitespace-nowrap border-b-2 py-2 text-ink transition-colors hover:text-brand aria-[current=page]:border-brand aria-[current=page]:text-brand';
@@ -200,9 +201,9 @@ export default function Header({
             {resourcesNav.length > 0 && <ResourcesMenu pathname={pathname} label={resourcesLabel} items={resourcesNav} />}
           </nav>
           <div className="flex shrink-0 items-center gap-3">
-            <Link href={headerCta.href} className={`${btnPrimarySmall} hidden sm:inline-flex`}>
+            <SmartLink href={headerCta.href} className={`${btnPrimarySmall} hidden sm:inline-flex`}>
               {headerCta.label}
-            </Link>
+            </SmartLink>
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
@@ -265,13 +266,13 @@ export default function Header({
                 </Link>
               ),
             )}
-            <Link
+            <SmartLink
               href={headerCta.href}
               onClick={closeMenu}
               className="on-dark block bg-brand px-6 py-4 text-[13.5px] uppercase tracking-[0.12em] text-white"
             >
               {headerCta.label}
-            </Link>
+            </SmartLink>
           </nav>
         )}
       </header>

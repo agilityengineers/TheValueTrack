@@ -54,10 +54,9 @@ const sections = ({ email, links, phone }: ContactLinks): LegalSection[] => [
             each statement, and the resulting score.
           </li>
           <li>
-            <strong>Scheduling.</strong> When you book a conversation, you do so through Calendly,
-            a third-party scheduling service. We receive the details you enter there, such as your
-            name, email address and any notes. Calendly handles that information under its own
-            privacy policy.
+            <strong>Scheduling.</strong> If you book a conversation through Calendly, a third-party
+            scheduling service, we receive the details you enter there, such as your name, email
+            address and any notes. Calendly handles that information under its own privacy policy.
           </li>
           <li>
             <strong>Newsletter.</strong> When you sign up for our newsletter, you do so on a form

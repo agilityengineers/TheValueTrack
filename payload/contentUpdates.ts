@@ -26,14 +26,16 @@ const context = { disableRevalidate: true };
 
 type Step = (payload: Payload) => Promise<string>;
 
-/** David's edits of December 21, 2026. */
 const UPDATES: Record<string, Step> = {
+  // David's edits of December 21, 2026.
   '2026-12-blog-topics': updateTopics,
   '2026-12-blog-front-page': clearPinnedPosts,
   '2026-12-assessment': updateAssessment,
   '2026-12-pages': updatePages,
   '2026-12-engagements': updateEngagements,
   '2026-12-newsletter-link': addNewsletterLink,
+  // The choice between Calendly and the contact form, December 29, 2026.
+  '2026-12-scheduling-buttons': followScheduling,
 };
 
 export async function applyContentUpdates(payload: Payload, finished: unknown) {
@@ -428,4 +430,33 @@ async function addNewsletterLink(payload: Payload) {
     context,
   });
   return `added to the footer’s “${target.title}” column`;
+}
+
+/* ---- Scheduling ---- */
+
+/**
+ * The header button and the closing band used to open the Contact page. With no
+ * address of their own they follow “How visitors schedule” in Site settings.
+ */
+async function followScheduling(payload: Payload) {
+  const { headerCta, closing } = await payload.findGlobal({ slug: 'site-settings', depth: 0 });
+  const wasContact = (href: string | null | undefined) => href?.trim() === '/contact-us/';
+  const kept = [
+    headerCta?.href && !wasContact(headerCta.href) ? 'the header button' : '',
+    closing?.ctaHref && !wasContact(closing.ctaHref) ? 'the closing band' : '',
+  ].filter(Boolean);
+
+  const header = wasContact(headerCta?.href);
+  const band = wasContact(closing?.ctaHref);
+  if (!header && !band) return report('nothing to change', kept);
+
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    data: {
+      ...(header ? { headerCta: { ...headerCta, href: '' } } : {}),
+      ...(band ? { closing: { ...closing, ctaHref: '' } } : {}),
+    },
+    context,
+  });
+  return report(`${[header && 'the header button', band && 'the closing band'].filter(Boolean).join(' and ')}: now following the scheduling choice`, kept);
 }

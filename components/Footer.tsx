@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { images, routes } from '@/lib/site';
-import { isExternal, telHref, type NavLink, type SiteSettingsData } from '@/lib/siteDefaults';
+import { isExternal, schedulingHref, telHref, type NavLink, type SiteSettingsData } from '@/lib/siteDefaults';
 import { ExternalLinkIcon, LinkedInIcon } from './icons';
+import SmartLink from './SmartLink';
 
 const FOOTER_LINK_CLASS = 'text-footer-text transition-colors hover:text-white';
 const HEADING_CLASS = 'mb-5 font-display text-base font-semibold text-white';
@@ -99,10 +100,9 @@ export default function Footer({ settings }: { settings: SiteSettingsData }) {
               </a>
             </li>
             <li>
-              <a href={settings.booking} target="_blank" rel="noopener" className={FOOTER_LINK_CLASS}>
+              <SmartLink href={schedulingHref(settings)} className={FOOTER_LINK_CLASS}>
                 Schedule a conversation
-                <span className="sr-only"> (opens Calendly in a new tab)</span>
-              </a>
+              </SmartLink>
             </li>
           </ul>
         </div>

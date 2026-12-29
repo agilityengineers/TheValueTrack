@@ -13,8 +13,10 @@ import {
   type AssessmentResult,
 } from '@/lib/assessment';
 import { images, links, phone, routes } from '@/lib/site';
+import { isExternal } from '@/lib/siteDefaults';
 import { btnPrimary, eyebrow } from '@/lib/styles';
 import { CheckIcon, ExternalLinkIcon } from './icons';
+import SmartLink from './SmartLink';
 import { useHydrated } from './useHydrated';
 
 const LABEL_CLASS = 'mb-[7px] block font-display text-[13px] font-semibold text-ink';
@@ -34,13 +36,13 @@ export default function AssessmentTool({
   statements,
   bands,
   phoneNumber = phone.display,
-  bookingAddress = links.booking,
+  scheduling = links.booking,
 }: {
   statements: string[];
   bands: AssessmentBand[];
-  /** The firm's phone number and scheduling address: the current ones from the admin's Site settings. */
+  /** The firm's phone number, and where scheduling leads: the current ones from the admin's Site settings. */
   phoneNumber?: string;
-  bookingAddress?: string;
+  scheduling?: string;
 }) {
   const TOTAL = statements.length;
   const hydrated = useHydrated();
@@ -108,7 +110,11 @@ export default function AssessmentTool({
     showStep('statements');
   }
 
-  const bookingUrl = `${bookingAddress}?name=${encodeURIComponent(contact.name.trim())}&email=${encodeURIComponent(contact.email.trim())}`;
+  // Calendly opens with the visitor's name and email filled in. The contact form
+  // does not: this site keeps personal details out of its own addresses.
+  const debriefHref = isExternal(scheduling)
+    ? `${scheduling}${scheduling.includes('?') ? '&' : '?'}name=${encodeURIComponent(contact.name.trim())}&email=${encodeURIComponent(contact.email.trim())}`
+    : scheduling;
 
   return (
     <section aria-label="Self-assessment" className="bg-white py-20 print:py-0">
@@ -361,11 +367,10 @@ export default function AssessmentTool({
                   complimentary and confidential.
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
-                  <a href={bookingUrl} target="_blank" rel="noopener" className={btnPrimary}>
+                  <SmartLink href={debriefHref} className={btnPrimary}>
                     Schedule a Debrief
-                    <ExternalLinkIcon size={14} />
-                    <span className="sr-only">(opens Calendly in a new tab)</span>
-                  </a>
+                    {isExternal(debriefHref) && <ExternalLinkIcon size={14} />}
+                  </SmartLink>
                   <button type="button" onClick={() => window.print()} className={SECONDARY_BUTTON}>
                     Print My Results
                   </button>
