@@ -545,7 +545,10 @@ const Contact: Block = {
       name: 'booking',
       label: 'Booking card',
       type: 'group',
-      admin: { description: 'The button opens the scheduling address in Site settings.' },
+      admin: {
+        description:
+          'Shown while visitors schedule through Calendly (Site settings → How visitors schedule); the button opens your Calendly page. When they use the website form instead, the text and button change to suit.',
+      },
       fields: [
         {
           type: 'row',

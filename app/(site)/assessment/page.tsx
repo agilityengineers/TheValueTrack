@@ -3,6 +3,7 @@ import AssessmentTool from '@/components/AssessmentTool';
 import PageHero from '@/components/PageHero';
 import { ASSESSMENT_TITLE } from '@/lib/assessment';
 import { getAssessment, getSiteSettings } from '@/lib/cms';
+import { schedulingHref } from '@/lib/siteDefaults';
 
 export const metadata: Metadata = {
   title: `${ASSESSMENT_TITLE} Self-Assessment`,
@@ -31,7 +32,7 @@ export default async function AssessmentPage() {
         statements={statements}
         bands={bands}
         phoneNumber={settings.phone}
-        bookingAddress={settings.booking}
+        scheduling={schedulingHref(settings)}
       />
     </>
   );

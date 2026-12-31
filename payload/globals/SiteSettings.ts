@@ -5,6 +5,9 @@ import { revalidateSite } from '../hooks/revalidate';
 
 const rowLabel = '/payload/components/TextRowLabel#TextRowLabel';
 
+const SCHEDULING_LINK =
+  'Leave blank to follow “How visitors schedule” under Contact details. Or enter a page on this site (/contact-us/) or a full web address.';
+
 const webAddress = (value: unknown) =>
   !value || (typeof value === 'string' && /^https?:\/\//.test(value))
     ? true
@@ -65,12 +68,29 @@ export const SiteSettings: GlobalConfig = {
               ],
             },
             {
+              name: 'bookingMethod',
+              label: 'How visitors schedule',
+              type: 'radio',
+              defaultValue: 'calendly',
+              options: [
+                { label: 'Calendly', value: 'calendly' },
+                { label: 'Website form', value: 'form' },
+              ],
+              admin: {
+                description:
+                  'Where every “Schedule a Conversation” button leads. Calendly: visitors pick a time on your calendar. Website form: they send a request through the contact form, which is saved under Leads, and you reply to arrange a time.',
+              },
+            },
+            {
               name: 'booking',
-              label: 'Scheduling address',
+              label: 'Calendly address',
               type: 'text',
               required: true,
               validate: webAddress,
-              admin: { description: 'The Calendly page for the complimentary 30-minute conversation.' },
+              admin: {
+                description: 'Your Calendly page for the complimentary 30-minute conversation.',
+                condition: (data) => data?.bookingMethod !== 'form',
+              },
             },
             {
               type: 'row',
@@ -102,7 +122,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'row',
                   fields: [
                     { name: 'label', label: 'Wording', type: 'text', required: true, admin: { width: '45%' } },
-                    { name: 'href', label: 'Goes to', type: 'text', required: true, validate: validLink, admin: { width: '55%' } },
+                    { name: 'href', label: 'Goes to', type: 'text', validate: validLink, admin: { width: '55%', description: SCHEDULING_LINK } },
                   ],
                 },
               ],
@@ -150,7 +170,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'row',
                   fields: [
                     { name: 'ctaLabel', label: 'Button wording', type: 'text', required: true, admin: { width: '45%' } },
-                    { name: 'ctaHref', label: 'Goes to', type: 'text', required: true, validate: validLink, admin: { width: '55%' } },
+                    { name: 'ctaHref', label: 'Goes to', type: 'text', validate: validLink, admin: { width: '55%', description: SCHEDULING_LINK } },
                   ],
                 },
               ],

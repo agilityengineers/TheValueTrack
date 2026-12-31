@@ -857,7 +857,7 @@ export interface ContactBlock {
   title?: string | null;
   intro?: string | null;
   /**
-   * The button opens the scheduling address in Site settings.
+   * Shown while visitors schedule through Calendly (Site settings → How visitors schedule); the button opens your Calendly page. When they use the website form instead, the text and button change to suit.
    */
   booking?: {
     title?: string | null;
@@ -1863,9 +1863,13 @@ export interface SiteSetting {
   phone: string;
   email: string;
   /**
-   * The Calendly page for the complimentary 30-minute conversation.
+   * Where every “Schedule a Conversation” button leads. Calendly: visitors pick a time on your calendar. Website form: they send a request through the contact form, which is saved under Leads, and you reply to arrange a time.
    */
-  booking: string;
+  bookingMethod?: ('calendly' | 'form') | null;
+  /**
+   * Your Calendly page for the complimentary 30-minute conversation.
+   */
+  booking?: string | null;
   linkedin?: string | null;
   /**
    * For example: David Shavzin on LinkedIn
@@ -1897,7 +1901,10 @@ export interface SiteSetting {
     | null;
   headerCta: {
     label: string;
-    href: string;
+    /**
+     * Leave blank to follow “How visitors schedule” under Contact details. Or enter a page on this site (/contact-us/) or a full web address.
+     */
+    href?: string | null;
   };
   /**
    * Also the small heading over the home page’s headline.
@@ -1927,7 +1934,10 @@ export interface SiteSetting {
     title: string;
     body?: string | null;
     ctaLabel: string;
-    ctaHref: string;
+    /**
+     * Leave blank to follow “How visitors schedule” under Contact details. Or enter a page on this site (/contact-us/) or a full web address.
+     */
+    ctaHref?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2037,6 +2047,7 @@ export interface SeedState {
 export interface SiteSettingsSelect<T extends boolean = true> {
   phone?: T;
   email?: T;
+  bookingMethod?: T;
   booking?: T;
   linkedin?: T;
   linkedinLabel?: T;

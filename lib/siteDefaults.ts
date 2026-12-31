@@ -39,9 +39,14 @@ export const tagline = 'Strategy Today, A More Valuable Tomorrow.';
 
 export type NavLink = { label: string; href: string };
 
+/** How a visitor schedules a conversation: David's Calendly page, or the contact form. */
+export type BookingMethod = 'calendly' | 'form';
+
 export type SiteSettingsData = {
   phone: string;
   email: string;
+  bookingMethod: BookingMethod;
+  /** The Calendly page. Kept while the form is in use, for switching back. */
   booking: string;
   linkedin: string;
   linkedinLabel: string;
@@ -58,6 +63,7 @@ export type SiteSettingsData = {
 export const defaultSiteSettings: SiteSettingsData = {
   phone: '(770) 329-5224',
   email: 'david@getonthevaluetrack.com',
+  bookingMethod: 'calendly',
   booking: links.booking,
   linkedin: links.linkedin,
   linkedinLabel: 'David Shavzin on LinkedIn',
@@ -77,7 +83,8 @@ export const defaultSiteSettings: SiteSettingsData = {
     { label: 'FAQ', href: routes.faq },
     { label: 'Insights', href: links.insights },
   ],
-  headerCta: { label: 'Schedule a Conversation', href: routes.contact },
+  // No address of its own: it goes wherever visitors schedule (withScheduling).
+  headerCta: { label: 'Schedule a Conversation', href: '' },
   tagline,
   descriptor: 'Value Growth and Exit Advisory',
   // Deck slide 53. Columns follow the header navigation.
@@ -116,9 +123,26 @@ export const defaultSiteSettings: SiteSettingsData = {
     title: 'Let’s start a conversation.',
     body: 'Begin with a complimentary, confidential 30-minute conversation to discuss your goals, circumstances and potential next steps, without pressure.',
     ctaLabel: 'Schedule a Conversation',
-    ctaHref: routes.contact,
+    ctaHref: '',
   },
 };
+
+/** The message form on the Contact page. */
+export const CONTACT_FORM_ANCHOR = 'message';
+
+/**
+ * Where scheduling a conversation leads. Every scheduling button asks this, so
+ * the choice in the admin (Site settings → How visitors schedule) moves them together.
+ */
+export const schedulingHref = ({ bookingMethod, booking }: Pick<SiteSettingsData, 'bookingMethod' | 'booking'>) =>
+  bookingMethod === 'form' ? `${routes.contact}#${CONTACT_FORM_ANCHOR}` : booking;
+
+/** Points the header button and the closing band to scheduling when they have no address of their own. */
+export const withScheduling = (settings: SiteSettingsData): SiteSettingsData => ({
+  ...settings,
+  headerCta: { ...settings.headerCta, href: settings.headerCta.href || schedulingHref(settings) },
+  closing: { ...settings.closing, ctaHref: settings.closing.ctaHref || schedulingHref(settings) },
+});
 
 /** "(770) 329-5224" → "tel:7703295224" */
 export const telHref = (display: string) => `tel:${display.replace(/[^\d+]/g, '')}`;

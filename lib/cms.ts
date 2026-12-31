@@ -14,7 +14,7 @@ import { loadBlogSnapshot, type BlogSnapshot, type SnapshotPost } from './blogSn
 import { SYSTEM_PAGE_SLUGS } from './builtIn';
 import { builtInPage, builtInPages, type PageSection } from './pages/builtIn';
 import { readingMinutes, richTextToPlain, summarise } from './richText';
-import { defaultSiteSettings, type SiteSettingsData } from './siteDefaults';
+import { defaultSiteSettings, withScheduling, type SiteSettingsData } from './siteDefaults';
 import { bundledClips, engagements as builtInEngagements } from './speaking';
 import { testimonials as builtInTestimonials } from './testimonials';
 
@@ -70,7 +70,7 @@ const text = (value: string | null | undefined, fallback: string) => value?.trim
 export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
   const defaults = defaultSiteSettings;
 
-  return fromCms(async (cms) => {
+  const settings = await fromCms<SiteSettingsData>(async (cms) => {
     const doc = await cms.findGlobal({ slug: 'site-settings', depth: 0 });
     // Before the first-run seed has filled it in, the global is empty.
     if (!doc.phone) return defaults;
@@ -79,6 +79,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
     return {
       phone: text(doc.phone, defaults.phone),
       email: text(doc.email, defaults.email),
+      bookingMethod: doc.bookingMethod === 'form' ? 'form' : 'calendly',
       booking: text(doc.booking, defaults.booking),
       linkedin: text(doc.linkedin, defaults.linkedin),
       linkedinLabel: text(doc.linkedinLabel, defaults.linkedinLabel),
@@ -103,6 +104,8 @@ export const getSiteSettings = cache(async (): Promise<SiteSettingsData> => {
       },
     };
   }, defaults);
+
+  return withScheduling(settings);
 });
 
 /* ---- Pages ---- */

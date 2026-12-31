@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import {
   CONTACT_TOPICS,
+  SCHEDULING_TOPIC,
   EMPTY_CONTACT,
   SPEAKING_FORMATS,
   validateContact,
@@ -28,10 +29,13 @@ type FieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 export default function ContactForm({
   mode = 'general',
   phoneNumber = phone.display,
+  offerScheduling = false,
 }: {
   mode?: 'general' | 'speaking';
   /** The number offered if sending fails: the current one from the admin's Site settings. */
   phoneNumber?: string;
+  /** Visitors schedule through this form instead of Calendly: adds that topic to the list. */
+  offerScheduling?: boolean;
 }) {
   const hydrated = useHydrated();
   const speaking = mode === 'speaking';
@@ -248,7 +252,7 @@ export default function ContactForm({
               <option value="" disabled>
                 Choose a topic
               </option>
-              {CONTACT_TOPICS.map((topic) => (
+              {(offerScheduling ? [SCHEDULING_TOPIC, ...CONTACT_TOPICS] : CONTACT_TOPICS).map((topic) => (
                 <option key={topic} value={topic} className="text-ink">
                   {topic}
                 </option>

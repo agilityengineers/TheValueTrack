@@ -12,6 +12,10 @@ export const CONTACT_TOPICS = [
   'Other',
 ] as const;
 
+// Offered as well when visitors schedule through the form instead of Calendly
+// (Site settings → How visitors schedule), so those requests stand out in Leads.
+export const SCHEDULING_TOPIC = 'Schedule a conversation';
+
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
 // Formats offered on the speaking inquiry form (deck slide 37 notes).
@@ -57,7 +61,7 @@ export function validateContact(form: ContactFields): ContactErrors {
   if (!form.name.trim()) errors.name = 'Please enter your name.';
   if (!form.email.trim()) errors.email = 'Please enter your email.';
   else if (!EMAIL_RE.test(form.email.trim())) errors.email = 'Please enter a valid email address.';
-  if (!(CONTACT_TOPICS as readonly string[]).includes(form.topic)) {
+  if (form.topic !== SCHEDULING_TOPIC && !(CONTACT_TOPICS as readonly string[]).includes(form.topic)) {
     errors.topic = 'Please choose what you would like to discuss.';
   }
   return errors;
